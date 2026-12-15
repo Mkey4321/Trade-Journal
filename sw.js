@@ -1,7 +1,7 @@
 /* Trade OS – offline support. Only this app's own files are cached;
    requests to Supabase (your data) always go to the network. */
-const CACHE = 'tradeos-v2';
-const SHELL = ['./', 'index.html', 'config.js', 'sync.js', 'vendor/supabase.js', 'manifest.json',
+const CACHE = 'tradeos-v3';
+const SHELL = ['./', 'index.html', 'config.js', 'sync.js', 'insights.js', 'vendor/supabase.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

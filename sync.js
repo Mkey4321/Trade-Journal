@@ -20,18 +20,18 @@
 
   /* ---------- UI: status pill, dialogs ---------- */
   var FONT = "Inter,system-ui,-apple-system,sans-serif";
-  var css = '#tos-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#0D1424;border:1px solid #1E2C4A;color:#C9D3E6;font:500 12px/1 ' + FONT + ';box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;opacity:0;max-width:calc(100vw - 32px)}' +
-    '#tos-pill.on{opacity:1;pointer-events:auto}#tos-pill i{width:7px;height:7px;border-radius:50%;background:#7F8BA3;flex:none}' +
+  var css = '#tos-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#111113;border:1px solid #2C2C2F;color:#D1D1D6;font:500 12px/1 ' + FONT + ';box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;opacity:0;max-width:calc(100vw - 32px)}' +
+    '#tos-pill.on{opacity:1;pointer-events:auto}#tos-pill i{width:7px;height:7px;border-radius:50%;background:#8E8E93;flex:none}' +
     '#tos-pill.ok i{background:#22C55E}#tos-pill.busy i{background:#2F7BFF;animation:tosP 1s infinite}#tos-pill.warn i{background:#F5B83D}#tos-pill.err i{background:#EF4444}' +
     '#tos-pill button{border:0;border-radius:999px;background:#2F7BFF;color:#fff;font:600 12px ' + FONT + ';padding:5px 10px;cursor:pointer}' +
     '@keyframes tosP{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#tos-pill.busy i{animation:none}}' +
     '.tos-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(3,6,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
-    '.tos-ov>div{width:100%;max-width:380px;background:#0D1424;border:1px solid #1E2C4A;border-radius:18px;padding:22px;color:#E6ECF7;font:400 14px/1.5 ' + FONT + ';box-shadow:0 24px 60px rgba(0,0,0,.55)}' +
-    '.tos-ov h2{margin:0 0 4px;font:700 18px ' + FONT + ';letter-spacing:-.01em}.tos-ov p{margin:0 0 16px;color:#A3AEC4;font-size:13px}' +
-    '.tos-ov label{display:block;font:600 11px ' + FONT + ';letter-spacing:.06em;text-transform:uppercase;color:#7F8BA3;margin:0 0 6px}' +
-    '.tos-ov input{display:block;width:100%;box-sizing:border-box;height:44px;border-radius:12px;background:#070B14;border:1px solid #1E2C4A;color:#E6ECF7;padding:0 14px;font:400 15px ' + FONT + ';margin:0 0 14px}' +
+    '.tos-ov>div{width:100%;max-width:380px;background:#111113;border:1px solid #2C2C2F;border-radius:18px;padding:22px;color:#F5F5F7;font:400 14px/1.5 ' + FONT + ';box-shadow:0 24px 60px rgba(0,0,0,.55)}' +
+    '.tos-ov h2{margin:0 0 4px;font:700 18px ' + FONT + ';letter-spacing:-.01em}.tos-ov p{margin:0 0 16px;color:#AEAEB2;font-size:13px}' +
+    '.tos-ov label{display:block;font:600 11px ' + FONT + ';letter-spacing:.06em;text-transform:uppercase;color:#8E8E93;margin:0 0 6px}' +
+    '.tos-ov input{display:block;width:100%;box-sizing:border-box;height:44px;border-radius:12px;background:#000000;border:1px solid #2C2C2F;color:#F5F5F7;padding:0 14px;font:400 15px ' + FONT + ';margin:0 0 14px}' +
     '.tos-ov input:focus{outline:none;border-color:rgba(47,123,255,.7);box-shadow:0 0 0 3px rgba(47,123,255,.15)}' +
-    '.tos-ov .b{display:flex;gap:10px}.tos-ov button{flex:1;height:44px;border-radius:12px;font:600 13px ' + FONT + ';cursor:pointer;border:1px solid #1E2C4A;background:#111A2C;color:#E6ECF7}' +
+    '.tos-ov .b{display:flex;gap:10px}.tos-ov button{flex:1;height:44px;border-radius:12px;font:600 13px ' + FONT + ';cursor:pointer;border:1px solid #2C2C2F;background:#161618;color:#F5F5F7}' +
     '.tos-ov button.y{border:0;background:#2F7BFF;color:#fff}.tos-ov button.y.d{background:#EF4444}.tos-ov button:disabled{opacity:.55;cursor:default}' +
     '.tos-ov button:focus-visible{outline:2px solid #7FB0FF;outline-offset:2px}.tos-ov .lnk{display:block;width:100%;margin-top:12px;border:0;background:none;color:#7FB0FF;height:auto;font-weight:500}' +
     '.tos-ov .msg{min-height:18px;margin:-4px 0 12px;font-size:12px;color:#F5B83D}.tos-ov .msg.e{color:#F87171}.tos-ov .msg.g{color:#4ADE80}';
@@ -76,7 +76,7 @@
     var target = lastTarget, m = String(msg || 'Are you sure?');
     var danger = /delete|discard|replace|clear/i.test(m);
     dialog(function (box) {
-      box.appendChild(el('p', { style: 'color:#E6ECF7;font-size:14px;margin-bottom:18px' }, m));
+      box.appendChild(el('p', { style: 'color:#F5F5F7;font-size:14px;margin-bottom:18px' }, m));
       var row = el('div', { class: 'b' }), no = el('button', { type: 'button' }, 'Cancel');
       var yes = el('button', { type: 'button', class: 'y' + (danger ? ' d' : '') }, /replace/i.test(m) ? 'Replace' : /discard/i.test(m) ? 'Discard' : danger ? 'Delete' : 'OK');
       no.onclick = closeDialog;
@@ -205,6 +205,9 @@
   SP.setItem = function (k, v) {
     var err = null;
     try { oSet.call(this, k, v); } catch (e) { err = e; }
+    if (this === window.localStorage && k === KEY) {
+      try { window.dispatchEvent(new Event('tradeos:data')); } catch (e) {}
+    }
     if (this === window.localStorage && k === KEY && !S.applying) {
       S.latest = String(v);
       if (S.user || lsGet(LINKED) === '1') lsSet(DIRTY, '1');
