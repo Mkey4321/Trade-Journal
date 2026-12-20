@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var KEY = 'tradeos-v1';
-  var CLR = { bg: '#000000', card: '#111113', card2: '#161618', line: '#232325', line2: '#2C2C2F', ink: '#F5F5F7', mu: '#8E8E93', dim: '#5C5C61', g: '#22C55E', r: '#EF4444', a: '#2F7BFF', am: '#F5B83D' };
+  var CLR = { bg: '#000000', card: '#13121A', card2: '#17161F', line: '#25232F', line2: '#2E2C3A', ink: '#F4F3FA', mu: '#938FA8', dim: '#5F5B72', g: '#34D399', r: '#F2687F', a: '#7C5CFF', am: '#F6C26B' };
   var FONT = '-apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif';
   var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -57,8 +57,8 @@
     '.ti-s{font-size:12px;color:' + CLR.dim + ';margin-top:6px;line-height:1.35}' +
     '.ti-bar{height:4px;border-radius:4px;background:' + CLR.line + ';margin-top:10px;overflow:hidden}.ti-bar i{display:block;height:100%;border-radius:4px}' +
     '.ti-rc{display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;text-align:left;width:100%;transition:border-color .15s}.ti-rc:hover{border-color:' + CLR.line2 + '}' +
-    '.ti-rc .ti-v{font-size:26px}.ti-go{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;font-weight:600;color:#5B9BFF}' +
-    '.ti-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(47,123,255,.14);color:#9EC0FF}' +
+    '.ti-rc .ti-v{font-size:26px}.ti-go{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:13px;font-weight:600;color:#A08CFF}' +
+    '.ti-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(124,92,255,.14);color:#C2B6FF}' +
     /* overlay */
     '#ti-ov{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:stretch;padding:24px}' +
     '#ti-ov .ti-pane{width:100%;max-width:1100px;background:' + CLR.bg + ';border:1px solid ' + CLR.line + ';border-radius:22px;display:flex;flex-direction:column;overflow:hidden;color:' + CLR.ink + ';font-family:' + FONT + ';font-variant-numeric:tabular-nums}' +
@@ -82,7 +82,7 @@
     '@media (max-width:700px){.ti-cards{grid-template-columns:minmax(0,1fr)}}' +
     '.ti-wide{grid-column:1/-1}' +
     '.ti-big{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}' +
-    '.ti-hero{background:linear-gradient(135deg,#0F2A66 0%,#111113 70%);border-color:#1E3A7A}' +
+    '.ti-hero{background:linear-gradient(135deg,#24195A 0%,#13121A 70%);border-color:#3A2C82}' +
     '.ti-tr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid ' + CLR.line + ';font-size:14px}.ti-tr:first-child{border-top:0}' +
     '.ti-tr span{color:' + CLR.mu + '}.ti-tr b{font-weight:600}' +
     '.ti-empty{padding:40px 10px;text-align:center;color:' + CLR.mu + ';font-size:14px}' +
@@ -193,14 +193,14 @@
     }
     // our row sits just above the app's card grid (outside it, so the app's own layout is untouched)
     var host = common.parentElement; if (!host) return;
-    if (row.parentElement !== host || row.nextSibling !== common) host.insertBefore(row, common);
+    if (row.parentElement !== host || (row.compareDocumentPosition(common) & Node.DOCUMENT_POSITION_PRECEDING)) host.insertBefore(row, common);
     if (html !== lastHtml || !row.innerHTML) { row.innerHTML = html; lastHtml = html; }
     row.style.gridTemplateColumns = c ? '' : 'minmax(0,1fr)';
   }
   // throttle (not debounce): the app animates numbers, so mutations can keep coming for a while
   function schedule() { if (mountT) return; mountT = setTimeout(function () { mountT = 0; try { mount(); } catch (e) { console.warn('[Trade OS insights]', e); } }, 120); }
   new MutationObserver(function (muts) {
-    for (var i = 0; i < muts.length; i++) { var t = muts[i].target; if (!(t.closest && t.closest('#ti-row,#ti-ov'))) { schedule(); return; } }
+    for (var i = 0; i < muts.length; i++) { var t = muts[i].target; if (!(t.closest && t.closest('#ti-row,#ti-ov,[data-td]'))) { schedule(); return; } }
   }).observe(document, { childList: true, subtree: true, characterData: true }); // the bundler swaps the <html> element, so watch the document itself
   window.addEventListener('tradeos:data', function () { lastHtml = ''; schedule(); if (OV.el) renderOv(); });
   window.addEventListener('resize', schedule);
@@ -393,6 +393,7 @@
     return out;
   }
 
-  window.TradeOSInsights = { open: openRecap, close: closeRecap, refresh: function () { lastHtml = ''; mount(); } };
+  window.TradeOSInsights = { open: openRecap, close: closeRecap, refresh: function () { lastHtml = ''; mount(); },
+    data: { load: load, enriched: enriched, challenge: challenge, activeAccount: activeAccount, weekStart: weekStart, ymd: ymd, addDays: addDays, onPlan: onPlan } };
   var tries = 0; (function waitApp() { if (T()) { schedule(); return; } if (tries++ < 400) setTimeout(waitApp, 50); })();
 })();

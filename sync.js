@@ -20,21 +20,21 @@
 
   /* ---------- UI: status pill, dialogs ---------- */
   var FONT = "Inter,system-ui,-apple-system,sans-serif";
-  var css = '#tos-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#111113;border:1px solid #2C2C2F;color:#D1D1D6;font:500 12px/1 ' + FONT + ';box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;opacity:0;max-width:calc(100vw - 32px)}' +
-    '#tos-pill.on{opacity:1;pointer-events:auto}#tos-pill i{width:7px;height:7px;border-radius:50%;background:#8E8E93;flex:none}' +
-    '#tos-pill.ok i{background:#22C55E}#tos-pill.busy i{background:#2F7BFF;animation:tosP 1s infinite}#tos-pill.warn i{background:#F5B83D}#tos-pill.err i{background:#EF4444}' +
-    '#tos-pill button{border:0;border-radius:999px;background:#2F7BFF;color:#fff;font:600 12px ' + FONT + ';padding:5px 10px;cursor:pointer}' +
+  var css = '#tos-pill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:#13121A;border:1px solid #2E2C3A;color:#D5D2E4;font:500 12px/1 ' + FONT + ';box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s;pointer-events:none;opacity:0;max-width:calc(100vw - 32px)}' +
+    '#tos-pill.on{opacity:1;pointer-events:auto}#tos-pill i{width:7px;height:7px;border-radius:50%;background:#938FA8;flex:none}' +
+    '#tos-pill.ok i{background:#34D399}#tos-pill.busy i{background:#7C5CFF;animation:tosP 1s infinite}#tos-pill.warn i{background:#F6C26B}#tos-pill.err i{background:#F2687F}' +
+    '#tos-pill button{border:0;border-radius:999px;background:#7C5CFF;color:#fff;font:600 12px ' + FONT + ';padding:5px 10px;cursor:pointer}' +
     '@keyframes tosP{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#tos-pill.busy i{animation:none}}' +
     '.tos-ov{position:fixed;inset:0;z-index:2147483001;background:rgba(3,6,12,.72);display:flex;align-items:center;justify-content:center;padding:16px}' +
-    '.tos-ov>div{width:100%;max-width:380px;background:#111113;border:1px solid #2C2C2F;border-radius:18px;padding:22px;color:#F5F5F7;font:400 14px/1.5 ' + FONT + ';box-shadow:0 24px 60px rgba(0,0,0,.55)}' +
-    '.tos-ov h2{margin:0 0 4px;font:700 18px ' + FONT + ';letter-spacing:-.01em}.tos-ov p{margin:0 0 16px;color:#AEAEB2;font-size:13px}' +
-    '.tos-ov label{display:block;font:600 11px ' + FONT + ';letter-spacing:.06em;text-transform:uppercase;color:#8E8E93;margin:0 0 6px}' +
-    '.tos-ov input{display:block;width:100%;box-sizing:border-box;height:44px;border-radius:12px;background:#000000;border:1px solid #2C2C2F;color:#F5F5F7;padding:0 14px;font:400 15px ' + FONT + ';margin:0 0 14px}' +
-    '.tos-ov input:focus{outline:none;border-color:rgba(47,123,255,.7);box-shadow:0 0 0 3px rgba(47,123,255,.15)}' +
-    '.tos-ov .b{display:flex;gap:10px}.tos-ov button{flex:1;height:44px;border-radius:12px;font:600 13px ' + FONT + ';cursor:pointer;border:1px solid #2C2C2F;background:#161618;color:#F5F5F7}' +
-    '.tos-ov button.y{border:0;background:#2F7BFF;color:#fff}.tos-ov button.y.d{background:#EF4444}.tos-ov button:disabled{opacity:.55;cursor:default}' +
-    '.tos-ov button:focus-visible{outline:2px solid #7FB0FF;outline-offset:2px}.tos-ov .lnk{display:block;width:100%;margin-top:12px;border:0;background:none;color:#7FB0FF;height:auto;font-weight:500}' +
-    '.tos-ov .msg{min-height:18px;margin:-4px 0 12px;font-size:12px;color:#F5B83D}.tos-ov .msg.e{color:#F87171}.tos-ov .msg.g{color:#4ADE80}';
+    '.tos-ov>div{width:100%;max-width:380px;background:#13121A;border:1px solid #2E2C3A;border-radius:18px;padding:22px;color:#F4F3FA;font:400 14px/1.5 ' + FONT + ';box-shadow:0 24px 60px rgba(0,0,0,.55)}' +
+    '.tos-ov h2{margin:0 0 4px;font:700 18px ' + FONT + ';letter-spacing:-.01em}.tos-ov p{margin:0 0 16px;color:#B3AFC6;font-size:13px}' +
+    '.tos-ov label{display:block;font:600 11px ' + FONT + ';letter-spacing:.06em;text-transform:uppercase;color:#938FA8;margin:0 0 6px}' +
+    '.tos-ov input{display:block;width:100%;box-sizing:border-box;height:44px;border-radius:12px;background:#000000;border:1px solid #2E2C3A;color:#F4F3FA;padding:0 14px;font:400 15px ' + FONT + ';margin:0 0 14px}' +
+    '.tos-ov input:focus{outline:none;border-color:rgba(124,92,255,.7);box-shadow:0 0 0 3px rgba(124,92,255,.15)}' +
+    '.tos-ov .b{display:flex;gap:10px}.tos-ov button{flex:1;height:44px;border-radius:12px;font:600 13px ' + FONT + ';cursor:pointer;border:1px solid #2E2C3A;background:#17161F;color:#F4F3FA}' +
+    '.tos-ov button.y{border:0;background:#7C5CFF;color:#fff}.tos-ov button.y.d{background:#F2687F}.tos-ov button:disabled{opacity:.55;cursor:default}' +
+    '.tos-ov button:focus-visible{outline:2px solid #B7A9FF;outline-offset:2px}.tos-ov .lnk{display:block;width:100%;margin-top:12px;border:0;background:none;color:#B7A9FF;height:auto;font-weight:500}' +
+    '.tos-ov .msg{min-height:18px;margin:-4px 0 12px;font-size:12px;color:#F6C26B}.tos-ov .msg.e{color:#F78DA0}.tos-ov .msg.g{color:#6EE7B7}';
   var pill, pillT;
   function ensureUI() {
     if (!document.getElementById('tos-style')) { var st = document.createElement('style'); st.id = 'tos-style'; st.textContent = css; (document.head || document.documentElement).appendChild(st); }
@@ -76,7 +76,7 @@
     var target = lastTarget, m = String(msg || 'Are you sure?');
     var danger = /delete|discard|replace|clear/i.test(m);
     dialog(function (box) {
-      box.appendChild(el('p', { style: 'color:#F5F5F7;font-size:14px;margin-bottom:18px' }, m));
+      box.appendChild(el('p', { style: 'color:#F4F3FA;font-size:14px;margin-bottom:18px' }, m));
       var row = el('div', { class: 'b' }), no = el('button', { type: 'button' }, 'Cancel');
       var yes = el('button', { type: 'button', class: 'y' + (danger ? ' d' : '') }, /replace/i.test(m) ? 'Replace' : /discard/i.test(m) ? 'Discard' : danger ? 'Delete' : 'OK');
       no.onclick = closeDialog;
@@ -264,22 +264,44 @@
     try {
       var r = ok(await S.sb.from(TABLE).select('rev').eq('user_id', S.user.id).maybeSingle());
       var rev = r.data ? r.data.rev : null;
-      if (rev && rev !== S.rev && rev.split(':')[1] !== dev) {
-        status('busy', 'Updated on another device', 0, ['Load', loadRemote]);
-      }
+      if (rev && rev !== S.rev && rev.split(':')[1] !== dev) remoteChanged();
     } catch (e) {}
   }
-  async function loadRemote() {
-    status('busy', 'Loading…');
+  /* Load changes from the other device by itself when you are not in the middle of something:
+     nothing typed or opened (no sheet, menu or dialog) and no tap for a few seconds.
+     Otherwise show the "Load" pill and try again a little later. */
+  var lastAct = Date.now(), pendT = null;
+  ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(function (t) { document.addEventListener(t, function () { lastAct = Date.now(); }, { capture: true, passive: true }); });
+  function busyNow() {
+    var a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+    if (S.openDialog || document.getElementById('ti-ov') || document.getElementById('td-drawer') || document.getElementById('td-modal') || document.getElementById('td-tour')) return true;
+    var ov = document.querySelectorAll('div[style*="inset: 0"],div[style*="inset:0"]');
+    for (var i = 0; i < ov.length; i++) { var e = ov[i]; if (!e.closest('#td-bg') && e.getClientRects().length && getComputedStyle(e).position === 'fixed') return true; }
+    return false;
+  }
+  function remoteChanged() {
+    clearTimeout(pendT);
+    var hidden = document.visibilityState !== 'visible';
+    var onOverview = !!document.getElementById('ti-row');
+    if (!busyNow() && (hidden || (onOverview && Date.now() - lastAct > 8000))) { loadRemote(true); return; }
+    status('busy', 'Updated on another device', 0, ['Load', function () { loadRemote(); }]);
+    pendT = setTimeout(remoteChanged, 5000);
+  }
+  async function loadRemote(auto) {
+    clearTimeout(pendT);
+    if (lsGet(DIRTY) === '1') { status('warn', 'Saving your changes first…', 2500); return; }
+    status('busy', auto === true ? 'New entry from your other device…' : 'Loading…');
     try {
       var row = await pullRow();
       if (row) { S.applying = true; lsSet(KEY, JSON.stringify(row.data)); S.applying = false; lsRem(DIRTY); }
+      try { sessionStorage.setItem('tradeos-scroll', String(window.scrollY || 0)); } catch (e) {}
       location.reload();
     } catch (e) { status('warn', 'Could not load. Try again in a moment.', 4000); }
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkRemote(); });
   window.addEventListener('focus', function () { checkRemote(); });
-  setInterval(function () { if (document.visibilityState === 'visible') checkRemote(); }, 60000);
+  setInterval(function () { if (document.visibilityState === 'visible') checkRemote(); }, 30000);
 
   /* ---------- connect: pull remote, merge with this device ---------- */
   async function connect(afterLogin) {
@@ -305,7 +327,22 @@
     } else if (local) { S.latest = local; schedulePush(50); }
     lsSet(LINKED, '1');
     window.__tosLabel = 'synced across your devices';
+    live();
     return true;
+  }
+  /* Instant updates: Supabase Realtime tells this device as soon as the other one saves.
+     Needs the journal table in the realtime publication (setup.sql); without it the 30 s check still works. */
+  var liveCh = null;
+  function live() {
+    if (liveCh || !S.sb || !S.user || !S.sb.channel) return;
+    try {
+      liveCh = S.sb.channel('journal-' + S.user.id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: TABLE, filter: 'user_id=eq.' + S.user.id }, function (p) {
+          var rev = p && p.new && p.new.rev;
+          if (rev && rev !== S.rev && String(rev).split(':')[1] !== dev && !S.pushing && lsGet(DIRTY) !== '1') remoteChanged();
+        })
+        .subscribe();
+    } catch (e) { liveCh = null; }
   }
 
   /* ---------- sign in ---------- */
@@ -401,6 +438,29 @@
     if (!configured()) { console.warn('[Trade OS sync] config.js not filled in – running local only'); return release('none'); }
     var c = window.TRADEOS_SUPABASE;
     S.sb = window.supabase.createClient(c.url, c.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'tradeos-auth' } });
+    window.__tosCloud = {
+      signedIn: function () { return !!(S.sb && S.user); },
+      invoke: async function (fn, body) {
+        if (!S.sb || !S.user) throw { code: 'signin' };
+        var r = await S.sb.functions.invoke(fn, { body: body });
+        if (r.error) {
+          var j = null; try { j = await r.error.context.json(); } catch (e) {}
+          throw { code: (j && j.error) || 'net' };
+        }
+        return r.data;
+      },
+      // extra data of the add-ons (payouts, history): own column, so the app never overwrites it
+      getExtras: async function () {
+        if (!S.sb || !S.user) throw { code: 'signin' };
+        var r = ok(await S.sb.from(TABLE).select('extras').eq('user_id', S.user.id).maybeSingle());
+        return r.data ? r.data.extras : null;
+      },
+      setExtras: async function (obj) {
+        if (!S.sb || !S.user) throw { code: 'signin' };
+        ok(await S.sb.from(TABLE).update({ extras: obj }).eq('user_id', S.user.id));
+        return true;
+      }
+    };
     S.sb.auth.onAuthStateChange(function (ev, session) {
       if (ev === 'SIGNED_OUT') S.user = null;
       else if (session && session.user) S.user = session.user;
@@ -422,6 +482,11 @@
     if (S.released) return; // came back after the timeout: the app already started with local data; sync continues in the background
     release('cloud');
     status('ok', 'Synced', 1200);
+    restoreScroll();
+  }
+  function restoreScroll() {
+    var y = null; try { y = sessionStorage.getItem('tradeos-scroll'); sessionStorage.removeItem('tradeos-scroll'); } catch (e) {}
+    if (y && +y > 0) setTimeout(function () { window.scrollTo(0, +y); }, 900);
   }
   init();
 
