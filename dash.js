@@ -260,6 +260,12 @@
     '.td-step{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px}.td-step button{width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.06);color:' + C.ink + ';font:600 18px ' + FONT + ';cursor:pointer}.td-step b{min-width:34px;text-align:center}' +
     '.td-stop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);font-size:13px}.td-stop span{color:' + C.mu + '}' +
     '.td-stop.hit,#td-modal .td-stop{background:rgba(242,104,127,.09);border-color:rgba(242,104,127,.3)}' +
+    '.td-wrow{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid ' + C.line + ';font-size:13px}.td-wrow small{color:' + C.mu + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#td-wprep{margin-top:16px}' +
+    '.td-reuse{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-bottom:10px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(124,92,255,.5);background:rgba(124,92,255,.07);color:' + C.v3 + ';font:600 14px ' + FONT + ';cursor:pointer;text-align:left}.td-reuse span{font-size:12px;font-weight:500;color:' + C.mu + '}' +
+    '.td-curs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.td-curs button{height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(170,160,255,.14);background:transparent;color:' + C.mu + ';font:600 12px ' + FONT + ';cursor:pointer}' +
+    '.td-curs button[aria-pressed=true]{background:rgba(124,92,255,.22);border-color:rgba(124,92,255,.55);color:' + C.ink + '}.td-curs button.ot{box-shadow:inset 0 0 0 1px rgba(45,212,191,.5)}' +
+    '.td-ev.ot .td-cur{background:rgba(124,92,255,.35);box-shadow:0 0 0 1px rgba(160,140,255,.6)}.td-ev small .td-bd{margin-left:4px;padding:1px 6px;font-size:10px}' +
     '.td-help{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(170,160,255,.16);background:rgba(20,17,36,.5);color:' + C.v3 + ';font:700 16px ' + FONT + ';cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
     '.td-help:hover{background:rgba(124,92,255,.2)}' +
     '@media (max-width:640px){.td-hi{font-size:25px}.td-tick{height:38px;font-size:12px}.td-it{padding:0 16px}.td-greet .td-gr{display:none}}' +
@@ -366,10 +372,11 @@
   /* ---------- economic calendar (red folders) ---------- */
   var CAL = null, calErr = '', calBusy = false;
   try { CAL = JSON.parse(lsGet(CALK) || 'null'); } catch (e) { CAL = null; }
+  setTimeout(function () { if (CAL && CAL.events) histMerge(CAL.events); }, 0);
   function filterMode() { return lsGet(FILTK) === 'all' ? 'all' : 'mine'; }
   function events(m, mode) {
     var ev = (CAL && CAL.events) || [];
-    if ((mode || filterMode()) === 'mine' && m && Object.keys(m.cur).length) ev = ev.filter(function (e) { return m.cur[e.cur]; });
+    if ((mode || filterMode()) === 'mine' && m) { var oc0 = openCurs(m), mc = Object.keys(oc0).length ? oc0 : m.cur; if (Object.keys(mc).length) ev = ev.filter(function (e) { return mc[e.cur]; }); }
     return ev.map(function (e) { return { title: e.title, cur: e.cur, t: new Date(e.t), forecast: e.forecast, previous: e.previous, actual: e.actual }; });
   }
   async function fetchCal(force) {
@@ -381,7 +388,7 @@
     try {
       var r = await cloud.invoke('quotes', { action: 'calendar' });
       if (!r || !Array.isArray(r.events)) throw { code: (r && r.error) || 'bad' };
-      CAL = { at: Date.now(), events: r.events }; calErr = '';
+      CAL = { at: Date.now(), events: r.events }; calErr = ''; histMerge(r.events);
       lsSetRaw(CALK, JSON.stringify(CAL));
     } catch (e) {
       calErr = e && e.code === 'action' ? 'update' : 'net';
@@ -577,7 +584,7 @@
   }
   function newsHtml(m) {
     var mode = filterMode(), ev = events(m, mode), now = m.now;
-    var seg = '<div class="td-seg" role="group" aria-label="Filter"><button type="button" data-filt="mine" aria-pressed="' + (mode === 'mine') + '">My pairs</button><button type="button" data-filt="all" aria-pressed="' + (mode === 'all') + '">All</button></div>';
+    var seg = '<div class="td-seg" role="group" aria-label="Filter"><button type="button" data-filt="mine" aria-pressed="' + (mode === 'mine') + '">' + (m.open.length ? 'Open trades' : 'My pairs') + '</button><button type="button" data-filt="all" aria-pressed="' + (mode === 'all') + '">All</button></div>';
     var head = '<div class="td-h"><b>' + FOLDER + 'Red folders</b><span style="display:flex;gap:6px;align-items:center">' + alertBtn() + seg + '</span></div>' + (pushMsg ? '<div class="td-note" style="padding:0 0 10px;color:' + C.am + '">' + esc(pushMsg) + '</div>' : '');
     if (!CAL || !CAL.events) {
       var msg = calErr === 'update' ? 'Update the <b>quotes</b> function in Supabase once (see the guide) to get the live calendar.'
@@ -599,7 +606,7 @@
     });
     if (!rest.length) html = '<div class="td-note">' + (ev.length ? 'All red folders of this week are out.' : mode === 'mine' ? 'No red folders for your pairs this week.' : 'No high-impact news this week.') + '</div>';
     return head + '<div class="td-nl">' + html + '</div>' +
-      '<div class="td-foot"><span>' + (past.length ? past.length + ' earlier this week' : 'High impact only') + (mode === 'mine' && Object.keys(m.cur).length ? ' · ' + Object.keys(m.cur).sort().join(' ') : '') + '</span><span>Updated ' + hm(new Date(CAL.at)) + '</span></div>';
+      '<div class="td-foot"><span>' + (past.length ? past.length + ' earlier this week' : 'High impact only') + (mode === 'mine' ? ' · ' + Object.keys(Object.keys(openCurs(m)).length ? openCurs(m) : m.cur).sort().join(' ') : '') + '</span><button type="button" class="td-lnk" data-nav="news" style="font-size:12px">All news →</button></div>';
   }
   var imgCache = {};
   function prepHtml(m) {
@@ -943,25 +950,164 @@
     if (x0) { x0.textContent = 'OK, I stop for today'; x0.classList.add('y'); }
   };
 
-  /* ---------- weekly prep -> skips at the end of the week ---------- */
+  /* ---------- weekly prep cycle: Friday 23:00 closes the week ---------- */
+  function normP(p) { return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function weekEnd(ws) { var e = new Date(ws.getTime() + 4 * 864e5); e.setHours(23, 0, 0, 0); return e; }
   function prepSkips() {
     var app = window.__tosApp, i = I(); if (!app || !app.state || !app.state.data || !i) return;
-    X.prepDone = X.prepDone || {};
-    if (!X.prepSince) { X.prepSince = Date.now(); saveX(); return; } // start counting from the first run
-    var d = app.state.data, prep = (d.reviews && d.reviews.prep) || []; if (!prep.length) return;
+    X.prepDone2 = X.prepDone2 || {};
     var now = new Date(), changed = false;
     [i.addDays(i.weekStart(now), -7), i.weekStart(now)].forEach(function (ws) {
-      var key = i.ymd(ws), end = new Date(ws.getTime() + 4 * 864e5); end.setHours(23, 0, 0, 0); // Friday 23:00
-      if (X.prepDone[key] || now < end || end.getTime() < X.prepSince) return;
-      var we = new Date(ws.getTime() + 7 * 864e5), norm = function (p) { return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
-      var traded = {}; (d.trades || []).forEach(function (t) { var dt = new Date(t.date); if (dt >= ws && dt < we) traded[norm(t.pair)] = 1; });
-      var have = {}; (d.reviews.skips || []).forEach(function (q) { var dt = new Date(q.date); if (dt >= ws && dt < we) have[norm(q.pair)] = 1; });
-      var add = prep.filter(function (p) { var ts = +String(p.id || '').replace(/\D/g, ''); return p.pair && !traded[norm(p.pair)] && !have[norm(p.pair)] && (!ts || ts < end.getTime()); })
-        .map(function (p, k) { return { id: 's' + Date.now().toString(36) + k, date: i.ymd(end) + 'T22:00', pair: p.pair, setup: 'Weekly prep', reason: 'On your weekly prep, not traded this week' + (p.zones ? ' · ' + p.zones : ''), img: p.img || null, outcome: '', source: 'prep' }; });
-      if (add.length) app.upd(function (D) { D.reviews.skips = add.concat(D.reviews.skips || []); });
-      X.prepDone[key] = 1; changed = true;
+      var key = i.ymd(ws), end = weekEnd(ws), we = new Date(ws.getTime() + 7 * 864e5);
+      if (X.prepDone2[key] || now < end || now - end > 14 * 864e5) return;
+      var d = app.state.data, prep = (d.reviews && d.reviews.prep) || [];
+      var items = prep.filter(function (p) { var ts = +String(p.id || '').replace(/\D/g, ''); return p.pair && (!ts || ts < end.getTime()); });
+      X.prepDone2[key] = 1; changed = true;
+      if (!items.length) return;
+      var traded = {}; (d.trades || []).forEach(function (t) { var dt = new Date(t.date); if (dt >= ws && dt < we) traded[normP(t.pair)] = 1; });
+      var have = {}; (d.reviews.skips || []).forEach(function (q) { var dt = new Date(q.date); if (dt >= ws && dt < we) have[normP(q.pair)] = 1; });
+      var add = items.filter(function (p) { return !traded[normP(p.pair)] && !have[normP(p.pair)]; })
+        .map(function (p, k) { return { id: 's' + Date.now().toString(36) + k, date: i.ymd(end) + 'T22:00', pair: p.pair, setup: 'Weekly prep', reason: 'On your weekly prep, not traded' + (p.zones ? ' · ' + p.zones : ''), img: p.img || null, outcome: '', source: 'prep' }; });
+      var ids = {}; items.forEach(function (p) { ids[p.id] = 1; });
+      app.upd(function (D) {
+        if (add.length) D.reviews.skips = add.concat(D.reviews.skips || []);
+        D.reviews.prep = (D.reviews.prep || []).filter(function (p) { return !ids[p.id]; });
+        D.reviews.prepArchive = [{ week: key, at: Date.now(), items: JSON.parse(JSON.stringify(items)) }].concat((D.reviews.prepArchive || []).filter(function (a) { return a.week !== key; })).slice(0, 26);
+      });
     });
     if (changed) saveX();
+  }
+  function prepOfWeek(key) { // items of a week: archive, or the live list for the running week
+    var app = window.__tosApp, d = app && app.state && app.state.data; if (!d) return null;
+    var ar = (d.reviews.prepArchive || []).find(function (a) { return a.week === key; });
+    if (ar) return { items: ar.items, closed: true };
+    if (key === I().ymd(I().weekStart(new Date()))) return { items: d.reviews.prep || [], closed: false };
+    return null;
+  }
+  function weekPrepCard() { // shown in Review -> Week review
+    var app = window.__tosApp, i = I(); if (!app || !i) return null;
+    var ws = i.weekStart(new Date()); ws.setDate(ws.getDate() + (app.state.weekOff || 0) * 7);
+    var key = i.ymd(ws), we = new Date(ws.getTime() + 7 * 864e5), wp = prepOfWeek(key);
+    if (!wp || !wp.items.length) return '<div class="td-h" style="margin:0"><b>Weekly prep</b><span>No prep saved for this week</span></div>';
+    var d = app.state.data, rows = wp.items.map(function (p) {
+      var tr = (d.trades || []).filter(function (t) { var dt = new Date(t.date); return dt >= ws && dt < we && normP(t.pair) === normP(p.pair); }).map(T().en);
+      var sk = (d.reviews.skips || []).find(function (q) { var dt = new Date(q.date); return dt >= ws && dt < we && normP(q.pair) === normP(p.pair); });
+      var st;
+      if (tr.length) { var r = tr.reduce(function (s, x) { return s + (x.r || 0); }, 0), open = tr.some(function (x) { return x.r == null; }); st = '<span class="td-bd ' + (open ? 'n' : r >= 0 ? 'u' : 'd') + '">Traded · ' + (open ? 'open' : rr(r)) + '</span>'; }
+      else if (sk) st = sk.outcome === 'missed' ? '<span class="td-bd d">Skipped · missed winner</span>' : sk.outcome === 'dodged' ? '<span class="td-bd u">Skipped · dodged loser</span>' : sk.outcome === 'nosetup' ? '<span class="td-bd n">No setup formed</span>' : '<span class="td-bd n">Skipped · mark the outcome</span>';
+      else st = '<span class="td-bd n">' + (wp.closed ? 'Not traded' : 'On your watchlist') + '</span>';
+      return '<div class="td-wrow"><b>' + esc(p.pair) + '</b><small>' + esc(p.zones || '') + '</small>' + st + '</div>';
+    }).join('');
+    var nT = wp.items.filter(function (p) { return (d.trades || []).some(function (t) { var dt = new Date(t.date); return dt >= ws && dt < we && normP(t.pair) === normP(p.pair); }); }).length;
+    return '<div class="td-h"><b>Weekly prep</b><span>' + nT + ' of ' + wp.items.length + ' pairs traded</span></div>' + rows;
+  }
+  function reuseBtnHtml() { // on Weekly prep: take over last week's pairs
+    var app = window.__tosApp, d = app && app.state && app.state.data; if (!d) return '';
+    var ar = (d.reviews.prepArchive || [])[0]; if (!ar || !ar.items.length) return '';
+    var cur = {}; (d.reviews.prep || []).forEach(function (p) { cur[normP(p.pair)] = 1; });
+    var miss = ar.items.filter(function (p) { return !cur[normP(p.pair)]; }); if (!miss.length) return '';
+    return '<button type="button" class="td-reuse" data-reuse>↺ Use last week’s pairs again <span>' + miss.map(function (p) { return esc(p.pair); }).join(' · ') + '</span></button>';
+  }
+  function reuse() {
+    var app = window.__tosApp, d = app && app.state && app.state.data; if (!d) return;
+    var ar = (d.reviews.prepArchive || [])[0]; if (!ar) return;
+    var cur = {}; (d.reviews.prep || []).forEach(function (p) { cur[normP(p.pair)] = 1; });
+    var base = Date.now();
+    app.upd(function (D) { ar.items.filter(function (p) { return !cur[normP(p.pair)]; }).forEach(function (p, k) { D.reviews.prep.push({ id: 'p' + (base + k), pair: p.pair, bias: JSON.parse(JSON.stringify(p.bias || {})), zones: p.zones || '', img: p.img || null }); }); });
+    if (app.toast) app.toast('Pairs from last week added — update bias and zones');
+  }
+  function reviewExtras() { // place the prep card / reuse button on the Review pages
+    var key = state.key;
+    var wk = document.getElementById('td-wprep'), focus = null, w = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT), n;
+    var addBtn = null;
+    while ((n = w.nextNode())) {
+      var tx = n.nodeValue.trim();
+      if (tx === 'One focus for next week' && n.parentElement.getClientRects().length) focus = n.parentElement;
+      if (tx === '+ Add pair to watchlist' && n.parentElement.getClientRects().length) addBtn = n.parentElement.closest('button') || n.parentElement;
+    }
+    if (focus) {
+      var cardEl = focus; for (var x = focus; x && x.tagName !== 'MAIN'; x = x.parentElement) { var cs = getComputedStyle(x); if (parseFloat(cs.borderTopLeftRadius) >= 12 && cs.borderTopWidth !== '0px') { cardEl = x; break; } }
+      if (!wk) { wk = document.createElement('div'); wk.id = 'td-wprep'; wk.className = 'td-card'; wk.setAttribute('data-td', ''); }
+      var h = weekPrepCard(); if (h != null && wk.getAttribute('data-h') !== h) { wk.innerHTML = h; wk.setAttribute('data-h', h); }
+      if (wk.previousElementSibling !== cardEl) cardEl.parentElement.insertBefore(wk, cardEl.nextSibling);
+    } else if (wk) wk.remove();
+    var rb = document.getElementById('td-reuse');
+    if (addBtn) {
+      var html = reuseBtnHtml();
+      if (!html) { if (rb) rb.remove(); }
+      else {
+        if (!rb) { rb = document.createElement('div'); rb.id = 'td-reuse'; rb.setAttribute('data-td', ''); rb.addEventListener('click', function (e) { if (e.target.closest('[data-reuse]')) reuse(); }); }
+        if (rb.getAttribute('data-h') !== html) { rb.innerHTML = html; rb.setAttribute('data-h', html); }
+        if (rb.nextElementSibling !== addBtn) addBtn.parentElement.insertBefore(rb, addBtn);
+      }
+    } else if (rb) rb.remove();
+  }
+
+  /* ---------- red folders: history, page, warnings ---------- */
+  var HISTK = 'tradeos-cal-hist', NVK = 'tradeos-news-view';
+  var MAJORS = ['USD', 'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'NZD'];
+  function evKey(e) { return e.cur + '|' + e.title + '|' + e.t; }
+  function histMerge(list) {
+    var h; try { h = JSON.parse(lsGet(HISTK) || '[]'); } catch (e) { h = []; }
+    var map = {}; h.concat(list || []).forEach(function (e) { if (e && e.t) map[evKey(e)] = e; });
+    var cut = Date.now() - 120 * 864e5, out = Object.keys(map).map(function (k) { return map[k]; }).filter(function (e) { return e.t > cut; }).sort(function (a, b) { return a.t - b.t; });
+    lsSetRaw(HISTK, JSON.stringify(out)); return out;
+  }
+  function allEvents() {
+    var h; try { h = JSON.parse(lsGet(HISTK) || '[]'); } catch (e) { h = []; }
+    var map = {}; h.concat((CAL && CAL.events) || []).forEach(function (e) { map[evKey(e)] = e; });
+    return Object.keys(map).map(function (k) { var e = map[k]; return { title: e.title, cur: e.cur, t: new Date(e.t), forecast: e.forecast, previous: e.previous, actual: e.actual }; }).sort(function (a, b) { return a.t - b.t; });
+  }
+  function pairCurs(pair) { var s = normP(pair); if (/^XAU|^XAG|^US30|^NAS|^SPX|^US500|^US100/.test(s)) return ['USD']; return s.length >= 6 ? [s.slice(0, 3), s.slice(3, 6)] : []; }
+  function openCurs(m) { var o = {}; (m ? m.open : []).forEach(function (x) { pairCurs(x.pair).forEach(function (c) { (o[c] = o[c] || []).push(x.pair); }); }); return o; }
+  window.TradeOSNewsFor = function (pair, date) {
+    var cs = pairCurs(pair); if (!cs.length || !CAL) return '';
+    var now = Date.now(); if (date && new Date(date).getTime() < now - 12 * 3600e3) return ''; // logging an old trade
+    var ev = allEvents().filter(function (e) { return cs.indexOf(e.cur) >= 0 && e.t > now - 10 * 60000 && e.t < now + 36 * 3600e3; });
+    if (!ev.length) return '';
+    var f = ev[0], nd = new Date();
+    return f.cur + ' news ' + dayLabel(f.t, nd).replace('Today', 'today').replace('Tomorrow', 'tomorrow') + ' ' + hm(f.t) + ' · ' + f.title + (ev.length > 1 ? ' · +' + (ev.length - 1) + ' more' : '') + '. Plan your stop and exit around it.';
+  };
+  function nv() { try { return JSON.parse(lsGet(NVK) || 'null') || { view: 'week', cur: 'all' }; } catch (e) { return { view: 'week', cur: 'all' }; } }
+  var news = null, lastNewsPg = '';
+  function newsPageHtml() {
+    var m = model(); if (!m) return '';
+    var v = nv(), now = m.now, ws = I().weekStart(now), we = new Date(ws.getTime() + 7 * 864e5), oc = openCurs(m);
+    var all = allEvents(), mine = Object.keys(oc).length ? oc : m.cur;
+    var byCur = function (e) { return v.cur === 'all' ? true : v.cur === 'mine' ? !!mine[e.cur] : e.cur === v.cur; };
+    var list = all.filter(function (e) { return v.view === 'past' ? e.t < ws : v.view === 'next' ? e.t >= we : e.t >= ws && e.t < we; }).filter(byCur);
+    if (v.view === 'past') list = list.reverse();
+    var nx = all.find(function (e) { return e.t > now; }), wk = all.filter(function (e) { return e.t >= ws && e.t < we; });
+    var wkMine = wk.filter(function (e) { return mine[e.cur]; }).length, wkLeft = wk.filter(function (e) { return e.t > now; }).length;
+    var ocTxt = Object.keys(oc).length ? Object.keys(oc).map(function (c) { var n2 = all.find(function (e) { return e.cur === c && e.t > now; }); return '<b>' + c + '</b> ' + (n2 ? dayLabel(n2.t, now) + ' ' + hm(n2.t) : 'no news'); }).join(' · ') : 'No open trades';
+    var stats = '<div class="td-g3">' +
+      '<div class="td-card td-kpi"><div class="td-kl"><span>Next red folder</span>' + (nx ? '<span class="td-bd d">in ' + until(nx.t - now) + '</span>' : '') + '</div><div class="td-kv"><b style="font-size:20px">' + (nx ? esc(nx.cur + ' ' + nx.title) : '—') + '</b></div><div class="td-ks">' + (nx ? dayLabel(nx.t, now) + ' ' + hm(nx.t) : 'Nothing scheduled') + '</div></div>' +
+      '<div class="td-card td-kpi"><div class="td-kl"><span>This week</span></div><div class="td-kv"><b>' + wk.length + '<small>red folders</small></b></div><div class="td-ks">' + wkMine + ' for your pairs · ' + wkLeft + ' still to come</div></div>' +
+      '<div class="td-card td-kpi"><div class="td-kl"><span>Your open trades</span>' + (m.open.length ? '<span class="td-bd n">' + m.open.map(function (x) { return esc(x.pair); }).join(' · ') + '</span>' : '') + '</div><div class="td-kv"><b style="font-size:16px;font-weight:600;white-space:normal;line-height:1.4">' + ocTxt + '</b></div><div class="td-ks">next news per currency</div></div></div>';
+    var views = '<div class="td-seg" role="group" aria-label="Period">' + [['past', 'Past'], ['week', 'This week'], ['next', 'Upcoming']].map(function (x) { return '<button type="button" data-nv="' + x[0] + '" aria-pressed="' + (v.view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    var curs = '<div class="td-curs">' + [['all', 'All'], ['mine', Object.keys(oc).length ? 'Open trades' : 'My pairs']].concat(MAJORS.map(function (c) { return [c, c]; })).map(function (x) {
+      return '<button type="button" data-nc="' + x[0] + '" aria-pressed="' + (v.cur === x[0]) + '"' + (oc[x[0]] ? ' class="ot"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+    var nxt = all.find(function (e) { return e.t > now - 2 * 60000; }), html = '', lastDay = '';
+    list.forEach(function (e) {
+      var dl = dayLabel(e.t, now); if (dl !== lastDay) { html += '<div class="td-day">' + dl + '</div>'; lastDay = dl; }
+      var past = e.t < now - 2 * 60000, isNx = nxt && evKey({ cur: e.cur, title: e.title, t: e.t.getTime() }) === evKey({ cur: nxt.cur, title: nxt.title, t: nxt.t.getTime() });
+      var fp = [e.actual ? 'A ' + e.actual : '', e.forecast ? 'F ' + e.forecast : '', e.previous ? 'P ' + e.previous : ''].filter(Boolean).join(' · ');
+      var inT = oc[e.cur] ? '<span class="td-bd" style="background:rgba(124,92,255,.2);color:' + C.v3 + '">In trade · ' + esc(oc[e.cur].join(', ')) + '</span>' : '';
+      html += '<div class="td-ev' + (isNx ? ' nx' : '') + (past ? ' past' : '') + (oc[e.cur] ? ' ot' : '') + '"><time>' + hm(e.t) + '</time><span class="td-cur">' + esc(e.cur) + '</span>' +
+        '<div><b>' + esc(e.title) + '</b>' + (fp || inT ? '<small>' + esc(fp) + (inT ? ' ' + inT : '') + '</small>' : '') + '</div>' +
+        '<span class="cd">' + (past ? 'done' : (isNx ? '<span class="td-dot r"></span>' : '') + (e.t - now <= 0 ? 'now' : 'in ' + until(e.t - now))) + '</span></div>';
+    });
+    if (!list.length) html = '<div class="td-note">' + (!CAL ? (calErr === 'signin' ? 'Sign in with Cloud sync to load the calendar.' : 'Loading the calendar…') : v.view === 'past' ? 'No earlier red folders saved yet. The app keeps every week from now on.' : v.view === 'next' ? 'Next week’s calendar is published on the weekend.' : 'No red folders for this filter.') + '</div>';
+    return '<div class="td-perfbar"><button type="button" data-nav="home">' + ICON.left + 'Home</button><b>Red folders</b><span style="flex:1"></span>' + alertBtn() + '</div>' +
+      (pushMsg ? '<div class="td-note" style="padding:0;color:' + C.am + '">' + esc(pushMsg) + '</div>' : '') + stats +
+      '<div class="td-card" data-tour="news-list"><div class="td-h" style="flex-wrap:wrap"><b>' + FOLDER + 'High impact news</b>' + views + '</div>' + curs +
+      '<div class="td-nl" style="max-height:none">' + html + '</div>' +
+      '<div class="td-foot"><span>Only high-impact news (red folders) · times in your time zone</span><span>' + (CAL ? 'Updated ' + hm(new Date(CAL.at)) : '') + '</span></div></div>';
+  }
+  function renderNewsPg() {
+    if (!news || !news.isConnected) return;
+    var h = newsPageHtml(); if (h === lastNewsPg) return;
+    news.innerHTML = h; lastNewsPg = h;
   }
 
   /* ---------- risk & lot size page ---------- */
@@ -1051,7 +1197,7 @@
     var c = btns('main button').filter(function (b) { return visible(b) && b.textContent.trim().length === 1 && b.getBoundingClientRect().top < 140; });
     return c[c.length - 1] || null;
   }
-  var state = { key: 'home', mode: { perf: 'perf', pay: 'pay', calc: 'calc' }[lsGet(MODEK)] || 'home' };
+  var state = { key: 'home', mode: { perf: 'perf', pay: 'pay', calc: 'calc', news: 'news' }[lsGet(MODEK)] || 'home' };
   function setMode(md) { state.mode = md; lsSetRaw(MODEK, md); }
   function appTab(label) { // desktop: hidden top tabs; phone: bottom bar + segment
     if (!isPhone()) return clickBtn(label, 'header nav button', true);
@@ -1064,8 +1210,7 @@
     closeDrawer();
     var reviewSub = { prep: 'Weekly prep', skip: 'Skip log', week: 'Week review' }[key];
     state.key = key;
-    if (key === 'home' || key === 'perf' || key === 'pay' || key === 'calc') { setMode(key); appTab('Overview'); window.scrollTo(0, 0); schedule(); }
-    else if (key === 'news') { setMode('home'); appTab('Overview'); state.key = 'home'; setTimeout(function () { var n = document.getElementById('td-news'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); }
+    if (key === 'home' || key === 'perf' || key === 'pay' || key === 'calc' || key === 'news') { setMode(key); appTab('Overview'); window.scrollTo(0, 0); schedule(); }
     else if (key === 'recap') { state.key = state.prevKey || 'home'; if (window.TradeOSInsights) window.TradeOSInsights.open('week', 0); }
     else if (reviewSub) { appTab('Review'); window.scrollTo(0, 0); setTimeout(function () { clickBtn(reviewSub, 'main button'); }, 260); }
     else if (key === 'settings' || key === 'career') {
@@ -1079,7 +1224,7 @@
   function detectKey() { // follow navigation done inside the app itself
     if (isPhone()) return state.key;
     var on = btns('header nav button').filter(function (b) { return b.style.color === 'rgb(244, 243, 250)' || b.style.color === 'rgb(245, 245, 247)'; })[0];
-    if (!on) return /settings|career/.test(state.key) ? state.key : /^(home|perf|pay|calc)$/.test(state.key) ? '' : state.key;
+    if (!on) return /settings|career/.test(state.key) ? state.key : /^(home|perf|pay|calc|news)$/.test(state.key) ? '' : state.key;
     var t = on.textContent.trim();
     if (t === 'Overview') return state.mode === 'home' ? 'home' : state.mode;
     if (t === 'Review') return /prep|skip|week/.test(state.key) ? state.key : 'prep';
@@ -1184,6 +1329,7 @@
   }
   var lastChartW = 0;
   function render(force) {
+    if (force) lastNewsPg = ''; renderNewsPg();
     if (!home || !home.isConnected) return;
     var m = model(); if (!m) return;
     if (force) last = {};
@@ -1214,13 +1360,13 @@
     if (!T()) return;
     ensureSide();
     var row = document.getElementById('ti-row');
-    if (!row || !row.parentElement) { if (home) home.remove(); if (perfbar) perfbar.remove(); if (pay) pay.remove(); if (calc) calc.remove(); return; }
+    if (!row || !row.parentElement) { if (home) home.remove(); if (perfbar) perfbar.remove(); if (pay) pay.remove(); if (calc) calc.remove(); if (news) news.remove(); try { reviewExtras(); } catch (e) {} return; }
     var host = row.parentElement, head = row.previousElementSibling;
     while (head && head.hasAttribute('data-td')) head = head.previousElementSibling;
     var appEls = [head, row]; for (var n = row.nextElementSibling; n; n = n.nextElementSibling) if (!n.hasAttribute('data-td')) appEls.push(n);
     var anchor = head || row;
     if (state.mode === 'pay') {
-      if (home) home.remove(); if (perfbar) perfbar.remove(); if (calc) calc.remove();
+      if (home) home.remove(); if (perfbar) perfbar.remove(); if (calc) calc.remove(); if (news) news.remove();
       appEls.forEach(function (e) { mark(e, true); });
       if (!pay) { pay = document.createElement('div'); pay.id = 'td-pay'; pay.setAttribute('data-td', ''); pay.style.cssText = 'display:flex;flex-direction:column;gap:16px;min-width:0'; pay.addEventListener('click', onClick); lastPay = ''; }
       if (pay.parentElement !== host || pay.nextElementSibling !== anchor) host.insertBefore(pay, anchor);
@@ -1229,7 +1375,7 @@
     }
     if (pay) pay.remove();
     if (state.mode === 'calc') {
-      if (home) home.remove(); if (perfbar) perfbar.remove();
+      if (home) home.remove(); if (perfbar) perfbar.remove(); if (news) news.remove();
       appEls.forEach(function (e) { mark(e, true); });
       if (!calc) { calc = document.createElement('div'); calc.id = 'td-calc'; calc.setAttribute('data-td', ''); calc.style.cssText = 'display:flex;flex-direction:column;gap:16px;min-width:0'; calc.addEventListener('click', onClick); calc.addEventListener('input', onCalcInput); calc.addEventListener('change', onCalcInput); lastCalc = ''; }
       if (calc.parentElement !== host || calc.nextElementSibling !== anchor) host.insertBefore(calc, anchor);
@@ -1237,6 +1383,15 @@
       return;
     }
     if (calc) calc.remove();
+    if (state.mode === 'news') {
+      if (home) home.remove(); if (perfbar) perfbar.remove();
+      appEls.forEach(function (e) { mark(e, true); });
+      if (!news) { news = document.createElement('div'); news.id = 'td-newspg'; news.setAttribute('data-td', ''); news.style.cssText = 'display:flex;flex-direction:column;gap:16px;min-width:0'; news.addEventListener('click', onClick); lastNewsPg = ''; }
+      if (news.parentElement !== host || news.nextElementSibling !== anchor) host.insertBefore(news, anchor);
+      renderNewsPg();
+      return;
+    }
+    if (news) news.remove();
     if (state.mode === 'perf') {
       if (home) home.remove();
       appEls.forEach(function (e) { mark(e, false); });
@@ -1257,7 +1412,8 @@
 
   /* ---------- clicks ---------- */
   function onClick(e) {
-    var b = e.target.closest('[data-go],[data-filt],[data-range],[data-nav],[data-menu],[data-col],[data-pay],[data-alert],[data-help],[data-rule],[data-calc]'); if (!b) return;
+    var b = e.target.closest('[data-go],[data-filt],[data-range],[data-nav],[data-menu],[data-col],[data-pay],[data-alert],[data-help],[data-rule],[data-calc],[data-nv],[data-nc]'); if (!b) return;
+    if (b.hasAttribute('data-nv') || b.hasAttribute('data-nc')) { var v0 = nv(); if (b.hasAttribute('data-nv')) v0.view = b.getAttribute('data-nv'); else v0.cur = b.getAttribute('data-nc'); lsSetRaw(NVK, JSON.stringify(v0)); lastNewsPg = ''; renderNewsPg(); return; }
     if (b.hasAttribute('data-rule') || b.hasAttribute('data-calc')) { onCalc(b); return; }
     if (b.hasAttribute('data-pay')) { onPay(b); return; }
     if (b.hasAttribute('data-help')) { if (window.TradeOSTour) window.TradeOSTour.start(); return; }
@@ -1267,7 +1423,6 @@
     if (b.hasAttribute('data-filt')) { lsSetRaw(FILTK, b.getAttribute('data-filt')); render(true); return; }
     if (b.hasAttribute('data-range')) { lsSetRaw(RANGEK, b.getAttribute('data-range')); last.chart = ''; render(); return; }
     var k = b.getAttribute('data-nav') || b.getAttribute('data-go');
-    if (k === 'news' && document.getElementById('td-news') && state.mode === 'home') { document.getElementById('td-news').scrollIntoView({ behavior: 'smooth', block: 'center' }); closeDrawer(); return; }
     if (k) go(k);
   }
 

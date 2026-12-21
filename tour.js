@@ -103,6 +103,12 @@
       [function () { return card('Skip quality'); }, 'Skip quality', 'Bewertet deine ausgelassenen Trades: <b>Dodged</b> = Verlierer vermieden (gut), <b>Missed</b> = Gewinner verpasst, <b>Pending</b> = noch ohne Resultat. Skip quality ist der Anteil guter Skips.'],
       [function () { return card('Log a skipped setup'); }, 'Skip eintragen', 'Wenn du ein Setup bewusst nicht nimmst: Paar, Setup, Grund und Screenshot eintragen. Später markierst du, ob es ein Gewinner oder Verlierer geworden wäre.']
     ] },
+    news: { name: 'Red folders', steps: [
+      [function () { return q('#td-newspg .td-g3'); }, 'Überblick', 'Der nächste rote Ordner mit Countdown, wie viele diese Woche anstehen (und wie viele davon deine Paare betreffen) und für deine offenen Trades die nächste News pro Währung.'],
+      [function () { return q('#td-newspg .td-seg'); }, 'Zeitraum', '<b>This week</b> zeigt die ganze Woche, Vergangenes ist grau. <b>Past</b> zeigt frühere Wochen, die App speichert jede Woche automatisch. <b>Upcoming</b> zeigt nächste Woche, sobald sie am Wochenende veröffentlicht ist.'],
+      [function () { return q('#td-newspg .td-curs'); }, 'Währungen', 'Filtere nach einer Währung. <b>Open trades</b> zeigt nur die Währungen deiner offenen Trades, ein grüner Rand markiert Währungen, in denen du gerade drin bist.'],
+      [function () { return q('#td-newspg .td-nl'); }, 'Die News', 'F = Forecast, P = Previous, A = Actual. Bist du in einem Trade mit dieser Währung, steht „In trade“ dabei. Die nächste News leuchtet rot. Mit <b>Alerts</b> oben kommt 15 Minuten vorher ein Push.']
+    ] },
     calc: { name: 'Risk & lot size', steps: [
       [function () { return q('#td-calc .td-cf'); }, 'Eingaben', 'Konto, Paar, Risiko in % (vorausgefüllt mit deinem Standard), Entry und Stop Loss. Take Profit ist freiwillig.'],
       [function () { return q('#td-calc .td-calcres'); }, 'Lot size', 'Die richtige Lot-Grösse für dein Risiko, abgerundet, damit du nie mehr riskierst. Dazu Stop in Pips, Pip-Wert pro Lot, echtes Risiko mit den gerundeten Lots und die TP-Preise für 1:1, 1:2 und 1:3. Mit dem Knopf unten startest du direkt einen Trade mit diesen Werten.'],
