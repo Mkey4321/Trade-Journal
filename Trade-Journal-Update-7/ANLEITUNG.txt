@@ -1,0 +1,10 @@
+Trade Journal – Update 7
+Neu: besseres Trade-Formular, Risk & lot size, Tages-Stopp, Auto-Skips aus Weekly Prep,
+Erklärung nur noch mit dem ?
+
+Diesmal nur GitHub, in Supabase ist nichts zu tun.
+
+1) GitHub, Repo "Trade-Journal" → Add file → Upload files
+2) Die 6 Dateien aus dem Ordner "GitHub-Trade-Journal" hineinziehen (nicht den Ordner selbst)
+3) Commit changes → 1 bis 2 Minuten warten
+4) App auf Handy und Laptop schliessen und neu öffnen
