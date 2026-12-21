@@ -63,6 +63,7 @@
     menu: ic('<path d="M4 7h16M4 12h16M4 17h10"/>'),
     left: ic('<path d="m15 18-6-6 6-6"/>'),
     plus: ic('<path d="M12 5v14M5 12h14"/>'),
+    calc: ic('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11h1M12 11h1M15.5 11h0M8.5 14.5h1M12 14.5h1M8.5 18h1M12 18h1M15.5 14.5v3.5"/>'),
     pay: ic('<circle cx="12" cy="12" r="9"/><path d="M15 9.2c-.6-.9-1.7-1.4-3-1.4-1.7 0-3 .9-3 2.1 0 2.9 6 1.5 6 4.3 0 1.2-1.3 2.1-3 2.1-1.4 0-2.6-.6-3.1-1.5M12 6v1.8M12 16.3V18"/>')
   };
   var FOLDER = '<svg class="td-fold" viewBox="0 0 14 11" aria-hidden="true"><path d="M1 2.2C1 1.5 1.5 1 2.2 1h3l1.3 1.4h5.3c.7 0 1.2.5 1.2 1.2v5.2c0 .7-.5 1.2-1.2 1.2H2.2C1.5 10 1 9.5 1 8.8z" fill="#F2687F"/></svg>';
@@ -247,6 +248,18 @@
     '.td-alert{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(170,160,255,.16);background:rgba(255,255,255,.04);color:' + C.mu + ';font:600 11px ' + FONT + ';padding:6px 10px;border-radius:99px;cursor:pointer;white-space:nowrap}' +
     '.td-alert.on{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3);color:' + C.g2 + '}' +
     '.td-sm{display:none}@media (max-width:640px){.td-lg{display:none}.td-sm{display:inline}.td-perfbar b{font-size:11px}}' +
+    '.td-cf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:640px){.td-cf{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
+    '.td-cf label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:' + C.mu + '}' +
+    '.td-cf input,.td-cf select{height:44px;border-radius:12px;background:rgba(5,4,10,.6);border:1px solid rgba(170,160,255,.16);color:' + C.ink + ';padding:0 12px;font:500 15px ' + FONT + ';color-scheme:dark;min-width:0;text-transform:none;letter-spacing:0}' +
+    '.td-cf input:focus,.td-cf select:focus{outline:none;border-color:rgba(160,140,255,.7);box-shadow:0 0 0 3px rgba(124,92,255,.2)}' +
+    '.td-calcres{margin-top:18px;padding-top:18px;border-top:1px solid ' + C.line + '}' +
+    '.td-lot{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}.td-lot span{font-size:13px;color:' + C.mu + '}.td-lot b{font-size:44px;font-weight:700;letter-spacing:-.03em;background:linear-gradient(90deg,#C9BEFF,#6EE7B7);-webkit-background-clip:text;background-clip:text;color:transparent}.td-lot small{font-size:12px;color:' + C.dim + '}' +
+    '.td-tps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.td-tps div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12px;color:' + C.mu + '}.td-tps b{display:block;font-size:15px;color:' + C.ink + ';margin-top:3px}' +
+    '.td-btn:disabled{opacity:.4;cursor:default}' +
+    '.td-rrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.td-rrow b{font-size:14px;font-weight:600}.td-rrow small{display:block;font-size:12px;color:' + C.mu + ';margin-top:2px}' +
+    '.td-step{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.05);border-radius:12px;padding:4px}.td-step button{width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.06);color:' + C.ink + ';font:600 18px ' + FONT + ';cursor:pointer}.td-step b{min-width:34px;text-align:center}' +
+    '.td-stop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.2);font-size:13px}.td-stop span{color:' + C.mu + '}' +
+    '.td-stop.hit,#td-modal .td-stop{background:rgba(242,104,127,.09);border-color:rgba(242,104,127,.3)}' +
     '.td-help{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(170,160,255,.16);background:rgba(20,17,36,.5);color:' + C.v3 + ';font:700 16px ' + FONT + ';cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
     '.td-help:hover{background:rgba(124,92,255,.2)}' +
     '@media (max-width:640px){.td-hi{font-size:25px}.td-tick{height:38px;font-size:12px}.td-it{padding:0 16px}.td-greet .td-gr{display:none}}' +
@@ -386,6 +399,7 @@
         title: todays.length === 1 ? nx.cur + ' ' + nx.title + ' at ' + hm(nx.t) : todays.length + ' red folders today · next ' + hm(nx.t),
         sub: soon <= 0 ? 'Releasing now · wait for the dust to settle' : soon < 30 * 60000 ? 'In ' + until(soon) + ' · no new entries around the release' : 'In ' + until(soon) + ' · ' + todays.map(function (e) { return e.cur; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).join(', ') + ' pairs will move' });
     }
+    if (stopHit(m)) { var lt = lossesToday(m); out.push({ p: 0, tone: 'r', ic: '■', go: 'calc', title: 'Daily stop: ' + lt.length + ' losses today', sub: 'Your rule says stop for today · ' + usd(lt.reduce(function (s, x) { return s + x.pnl; }, 0), true) }); }
     if (ch && m.a && +m.a.dailyLoss) {
       var used = Math.max(0, -m.todayPnl) / +m.a.dailyLoss;
       if (used >= 0.5) out.push({ p: 2, tone: used >= 0.8 ? 'r' : 'a', ic: '!', title: 'Daily loss limit ' + Math.round(used * 100) + '% used', sub: usd(ch.dayLeft) + ' left today · ' + (ch.lossesToday > 0 ? ch.lossesToday + ' more loss' + (ch.lossesToday > 1 ? 'es' : '') + ' max' : 'stop for today') });
@@ -397,7 +411,7 @@
     var ws = I().ymd(I().weekStart(now)), wk = (m.R.weeks || {})[ws];
     if ((wd === 0 || wd >= 5) && !(wk && wk.focus)) out.push({ p: 5, tone: 'v', ic: '✎', go: 'week', title: 'Week review pending', sub: 'Look back and set one focus for next week' });
     var pend = (m.R.skips || []).filter(function (q) { return !q.outcome; }).length;
-    if (pend) out.push({ p: 6, tone: 'v', ic: '⤼', go: 'skip', title: pend + ' skip' + (pend > 1 ? 's' : '') + ' without outcome', sub: 'Mark as missed winner or dodged loser' });
+    if (pend) out.push({ p: 6, tone: 'v', ic: '⤼', go: 'skip', title: pend + ' skip' + (pend > 1 ? 's' : '') + ' without outcome', sub: 'Missed winner, dodged loser or no setup?' });
     if (ch && ch.target) {
       if (ch.toGo > 0) out.push({ p: 7, tone: 'g', ic: '◆', title: usd(ch.toGo) + ' to your profit target', sub: (ch.winsNeeded ? '≈ ' + ch.winsNeeded + ' win' + (ch.winsNeeded > 1 ? 's' : '') + ' · ' : '') + 'room for ' + ch.lossesLeft + ' loss' + (ch.lossesLeft === 1 ? '' : 'es') + ' in a row' });
       else out.push({ p: 7, tone: 'g', ic: '✓', title: 'Profit target reached', sub: 'Protect it · check the payout rules' });
@@ -598,7 +612,7 @@
         (p.zones ? '<small>' + esc(p.zones) + '</small>' : '') + '</span></button>';
     });
     skips.forEach(function (q) {
-      var oc = q.outcome === 'missed' ? ['Missed winner', C.r2] : q.outcome === 'dodged' ? ['Dodged loser', C.g2] : ['No outcome yet', '#C9C6D8'];
+      var oc = q.outcome === 'missed' ? ['Missed winner', C.r2] : q.outcome === 'dodged' ? ['Dodged loser', C.g2] : q.outcome === 'nosetup' ? ['No setup formed', '#C9C6D8'] : ['No outcome yet', '#C9C6D8'];
       tiles.push('<button type="button" class="td-tile" data-go="skip">' + (q.img ? '<img alt="" data-img="' + esc(q.img) + '"' + (imgCache[q.img] ? ' src="' + imgCache[q.img] + '"' : '') + '>' : '<span class="ph">' + esc(q.pair || '') + '</span>') +
         '<span class="td-tag" style="color:#F8D49A">Skipped</span><span class="ov"><b>' + esc(q.pair || '—') + (q.setup ? ' <span style="font-weight:500;color:#C9C6D8;font-size:12px">· ' + esc(q.setup) + '</span>' : '') + '</b>' +
         '<small style="color:' + oc[1] + '">' + oc[0] + (q.reason ? ' · <span style="color:#C9C6D8">' + esc(q.reason) + '</span>' : '') + '</small></span></button>');
@@ -873,6 +887,156 @@
       '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>' + (on ? '15 min' : 'Alerts') + '</button>';
   }
 
+  /* ---------- live FX rates & lot size ---------- */
+  var RATEK = 'tradeos-rates', RATE_SYMS = ['EURUSD', 'GBPUSD', 'AUDUSD', 'NZDUSD', 'USDJPY', 'USDCHF', 'USDCAD', 'XAUUSD'];
+  var RATES = (function () { try { return JSON.parse(lsGet(RATEK) || 'null'); } catch (e) { return null; } })() || { at: 0, r: {} };
+  var rateBusy = false;
+  async function fetchRates(force) {
+    var c = window.__tosCloud; if (rateBusy || !c || !c.signedIn()) return;
+    if (!force && Date.now() - (RATES.at || 0) < 20 * 60000) return;
+    rateBusy = true;
+    try {
+      var res = await c.invoke('quotes', { action: 'quotes', symbols: RATE_SYMS.map(function (s) { return s === 'XAUUSD' ? 'GC=F' : s + '=X'; }) });
+      var r = {}; RATE_SYMS.forEach(function (s) { var q = res && res.quotes && res.quotes[s === 'XAUUSD' ? 'GC=F' : s + '=X']; if (q && q.price) r[s] = q.price; });
+      if (Object.keys(r).length) { RATES = { at: Date.now(), r: r }; lsSetRaw(RATEK, JSON.stringify(RATES)); lastCalc = ''; renderCalc(); }
+    } catch (e) {} finally { rateBusy = false; }
+  }
+  function pairInfo(pair) {
+    var s = String(pair || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (/^XAU/.test(s)) return { base: 'XAU', quote: 'USD', contract: 100, pip: 0.1, name: 'XAU/USD' };
+    if (/^XAG/.test(s)) return { base: 'XAG', quote: 'USD', contract: 5000, pip: 0.01, name: 'XAG/USD' };
+    if (/^[A-Z]{6}$/.test(s)) { var q = s.slice(3); return { base: s.slice(0, 3), quote: q, contract: 100000, pip: q === 'JPY' ? 0.01 : 0.0001, name: s.slice(0, 3) + '/' + q }; }
+    return null;
+  }
+  function quoteToUsd(info, price) { // value of 1 unit of the quote currency in USD
+    var q = info.quote, r = RATES.r || {};
+    if (q === 'USD') return { v: 1, src: '' };
+    if (r['USD' + q]) return { v: 1 / r['USD' + q], src: 'USD/' + q + ' ' + r['USD' + q].toFixed(q === 'JPY' ? 2 : 4) };
+    if (r[q + 'USD']) return { v: r[q + 'USD'], src: q + '/USD ' + r[q + 'USD'].toFixed(4) };
+    if (info.base === 'USD' && price > 0) return { v: 1 / price, src: 'your entry price' };
+    return null;
+  }
+  function lotCalc(pair, entry, sl, risk) {
+    var info = pairInfo(pair); if (!info || !(entry > 0) || !(sl > 0) || !(risk > 0) || entry === sl) return null;
+    var conv = quoteToUsd(info, entry); if (!conv) return null;
+    var dist = Math.abs(entry - sl), perLot = dist * info.contract * conv.v; // $ lost per 1.00 lot at the stop
+    var raw = risk / perLot, lots = Math.floor(raw * 100 + 1e-9) / 100;
+    return { info: info, lots: lots, raw: raw, pips: dist / info.pip, pipValue: info.pip * info.contract * conv.v, actual: lots * perLot, conv: conv };
+  }
+  window.TradeOSLots = function (pair, entry, sl, risk) { var c = lotCalc(pair, entry, sl, risk); return c && c.lots > 0 ? c.lots : null; };
+
+  /* ---------- daily stop rule ---------- */
+  function rules() { X.rules = X.rules || {}; if (X.rules.maxLosses == null) X.rules.maxLosses = 2; return X.rules; }
+  function lossesToday(m) { return m ? m.todayClosed.filter(function (x) { return x.r < 0; }) : []; }
+  function stopHit(m) { var n = rules().maxLosses; return n > 0 && lossesToday(m).length >= n; }
+  window.TradeOSGuard = function (open) {
+    var m = model();
+    if (!m || !stopHit(m)) return open();
+    var ls = lossesToday(m), sum = ls.reduce(function (s, x) { return s + x.pnl; }, 0);
+    modal('Daily stop reached',
+      '<div class="td-stop"><b>' + ls.length + ' losses today</b><span style="color:' + C.r2 + '">' + usd(sum, true) + ' · ' + rr(ls.reduce(function (s, x) { return s + x.r; }, 0)) + '</span></div>' +
+      '<p class="td-mnote">Your rule: stop after ' + rules().maxLosses + ' losses in a day. Close the charts — the next good setup comes tomorrow.</p>' +
+      '<p class="td-mnote" style="font-size:12px">Logging a trade from an earlier day? Use “Log a past trade”.</p>',
+      function () { open(); });
+    var bx = document.querySelector('#td-modal .bx'), y = bx.querySelector('.td-btn.y'), x0 = bx.querySelector('.td-btn[data-x]');
+    if (y) { y.textContent = 'Log a past trade'; y.classList.remove('y'); }
+    if (x0) { x0.textContent = 'OK, I stop for today'; x0.classList.add('y'); }
+  };
+
+  /* ---------- weekly prep -> skips at the end of the week ---------- */
+  function prepSkips() {
+    var app = window.__tosApp, i = I(); if (!app || !app.state || !app.state.data || !i) return;
+    X.prepDone = X.prepDone || {};
+    if (!X.prepSince) { X.prepSince = Date.now(); saveX(); return; } // start counting from the first run
+    var d = app.state.data, prep = (d.reviews && d.reviews.prep) || []; if (!prep.length) return;
+    var now = new Date(), changed = false;
+    [i.addDays(i.weekStart(now), -7), i.weekStart(now)].forEach(function (ws) {
+      var key = i.ymd(ws), end = new Date(ws.getTime() + 4 * 864e5); end.setHours(23, 0, 0, 0); // Friday 23:00
+      if (X.prepDone[key] || now < end || end.getTime() < X.prepSince) return;
+      var we = new Date(ws.getTime() + 7 * 864e5), norm = function (p) { return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+      var traded = {}; (d.trades || []).forEach(function (t) { var dt = new Date(t.date); if (dt >= ws && dt < we) traded[norm(t.pair)] = 1; });
+      var have = {}; (d.reviews.skips || []).forEach(function (q) { var dt = new Date(q.date); if (dt >= ws && dt < we) have[norm(q.pair)] = 1; });
+      var add = prep.filter(function (p) { var ts = +String(p.id || '').replace(/\D/g, ''); return p.pair && !traded[norm(p.pair)] && !have[norm(p.pair)] && (!ts || ts < end.getTime()); })
+        .map(function (p, k) { return { id: 's' + Date.now().toString(36) + k, date: i.ymd(end) + 'T22:00', pair: p.pair, setup: 'Weekly prep', reason: 'On your weekly prep, not traded this week' + (p.zones ? ' · ' + p.zones : ''), img: p.img || null, outcome: '', source: 'prep' }; });
+      if (add.length) app.upd(function (D) { D.reviews.skips = add.concat(D.reviews.skips || []); });
+      X.prepDone[key] = 1; changed = true;
+    });
+    if (changed) saveX();
+  }
+
+  /* ---------- risk & lot size page ---------- */
+  var calc = null, lastCalc = '', CF = { pair: '', entry: '', sl: '', tp: '', riskPct: '', acct: '' };
+  function calcModel() {
+    var d = I() && I().load(), S = (d && d.settings) || {}, accts = (S.accounts || []).filter(function (a) { return (a.status || 'active') === 'active'; });
+    var acct = accts.find(function (a) { return a.id === (CF.acct || S.activeAccount); }) || accts[0];
+    var bal = acct && window.__tosApp && window.__tosApp.balanceOf ? window.__tosApp.balanceOf(acct.id) : acct ? +acct.start || 0 : 0;
+    var pct = CF.riskPct !== '' ? parseFloat(String(CF.riskPct).replace(',', '.')) : +S.riskPct || 0.5;
+    var risk = bal * pct / 100, pair = CF.pair || (S.pairs || [])[0] || 'EUR/USD';
+    var e = parseFloat(String(CF.entry).replace(',', '.')), sl = parseFloat(String(CF.sl).replace(',', '.')), tp = parseFloat(String(CF.tp).replace(',', '.'));
+    return { S: S, accts: accts, acct: acct, bal: bal, pct: pct, risk: risk, pair: pair, e: e, sl: sl, tp: tp, r: lotCalc(pair, e, sl, risk) };
+  }
+  function calcHtml() {
+    var c = calcModel(), r = c.r, m = model(), ru = rules(), ls = lossesToday(m), dir = c.sl < c.e ? 1 : -1;
+    var opt = function (v, l, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(l) + '</option>'; };
+    var dec = r ? (r.info.quote === 'JPY' || r.info.base === 'XAU' ? 3 : 5) : 5;
+    var crv = r && c.tp > 0 ? Math.abs(c.tp - c.e) / Math.abs(c.e - c.sl) : null;
+    var tps = r ? [1, 2, 3].map(function (k) { return '<div><span>1 : ' + k + '</span><b>' + (c.e + dir * k * Math.abs(c.e - c.sl)).toFixed(dec) + '</b></div>'; }).join('') : '';
+    var info = pairInfo(c.pair);
+    var res = r ? '<div class="td-lot"><span>Lot size</span><b>' + r.lots.toFixed(2) + '</b><small>' + (r.lots <= 0 ? 'Stop too wide for this risk' : 'lots · rounded down') + '</small></div>' +
+        '<div class="td-cs" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:0;border-top:0;padding-top:0">' +
+        '<div>Risk<b>' + usd(c.risk, false, 2) + ' <small style="color:' + C.mu + ';font-weight:500">' + c.pct + '%</small></b></div>' +
+        '<div>Stop distance<b>' + r.pips.toFixed(1) + ' pips</b></div>' +
+        '<div>Pip value / lot<b>' + usd(r.pipValue, false, 2) + '</b></div>' +
+        '<div>Real risk with ' + r.lots.toFixed(2) + '<b>' + usd(r.actual, false, 2) + '</b></div></div>' +
+        (crv ? '<div class="td-note" style="padding:12px 0 0">Your target gives <b style="color:' + C.ink + '">1 : ' + crv.toFixed(1) + '</b></div>' : '') +
+        '<div class="td-h" style="margin:16px 0 8px"><span>Take profit for</span></div><div class="td-tps">' + tps + '</div>' +
+        '<div class="td-foot"><span>' + (r.conv.src ? 'Rate: ' + esc(r.conv.src) : 'Quote currency is USD') + '</span><span>' + (RATES.at ? 'Updated ' + hm(new Date(RATES.at)) : '') + '</span></div>' +
+        '<div class="td-btns"><button type="button" class="td-btn y" data-calc="use"' + (r.lots > 0 ? '' : ' disabled') + '>Start a trade with these values</button></div>'
+      : '<div class="td-note">' + (!info ? 'This calculator covers forex pairs and gold/silver. For indices, the lot value depends on your broker’s contract size.' : !(c.e > 0 && c.sl > 0) ? 'Enter entry and stop loss — the right lot size appears here.' : 'Live rate for ' + esc(info.quote) + ' not loaded yet. Sign in with Cloud sync, it loads by itself.') + '</div>';
+    var form = '<div class="td-card"><div class="td-h"><b>Lot size calculator</b><span>' + (c.acct ? esc(c.acct.name) + ' · ' + usd(c.bal, false, 2) : '') + '</span></div>' +
+      '<div class="td-cf">' +
+        '<label>Account<select data-cf="acct">' + c.accts.map(function (a) { return opt(a.id, a.name, c.acct && a.id === c.acct.id); }).join('') + '</select></label>' +
+        '<label>Pair<input data-cf="pair" list="td-pairs" value="' + esc(c.pair) + '" autocomplete="off"><datalist id="td-pairs">' + (c.S.pairs || []).map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></label>' +
+        '<label>Risk %<input data-cf="riskPct" inputmode="decimal" value="' + esc(CF.riskPct !== '' ? CF.riskPct : c.pct) + '"></label>' +
+        '<label>Entry<input data-cf="entry" inputmode="decimal" placeholder="0.00000" value="' + esc(CF.entry) + '"></label>' +
+        '<label>Stop loss<input data-cf="sl" inputmode="decimal" placeholder="0.00000" value="' + esc(CF.sl) + '"></label>' +
+        '<label>Take profit · optional<input data-cf="tp" inputmode="decimal" placeholder="—" value="' + esc(CF.tp) + '"></label>' +
+      '</div><div class="td-calcres">' + res + '</div></div>';
+    var n = ru.maxLosses, hit = m && stopHit(m);
+    var stepper = '<div class="td-step"><button type="button" data-rule="-" aria-label="Fewer">−</button><b>' + (n > 0 ? n : 'Off') + '</b><button type="button" data-rule="+" aria-label="More">+</button></div>';
+    var rulesCard = '<div class="td-card"><div class="td-h"><b>Daily stop rule</b></div>' +
+      '<div class="td-rrow"><div><b>Stop after losses in a day</b><small>“+ New trade” warns you once the limit is hit</small></div>' + stepper + '</div>' +
+      '<div class="td-stop' + (hit ? ' hit' : '') + '" style="margin-top:14px"><b>' + (n > 0 ? (hit ? 'Stop reached for today' : ls.length + ' of ' + n + ' losses today') : 'Rule is off') + '</b><span>' + (hit ? 'Done for today' : n > 0 ? 'Keep going, stay sharp' : '') + '</span></div>' +
+      (m && m.ch ? '<div class="td-rrow" style="margin-top:14px"><div><b>Daily loss limit left</b><small>from your account rules</small></div><b style="color:' + (m.ch.dayLeft > 0 ? C.g : C.r2) + '">' + usd(m.ch.dayLeft) + '</b></div>' : '') +
+      '<p class="td-mnote" style="font-size:12px">Two losses in a row usually means the market or your head is off today. The rule protects your account from the third and fourth trade.</p></div>';
+    return '<div class="td-perfbar"><button type="button" data-nav="home">' + ICON.left + 'Home</button><b>Risk &amp; lot size</b></div>' +
+      '<div class="td-g2" data-tour="calc">' + form + rulesCard + '</div>';
+  }
+  function renderCalc(force) {
+    if (!calc || !calc.isConnected) return;
+    var h = calcHtml(); if (h === lastCalc && !force) return;
+    var ae = document.activeElement, key = ae && ae.getAttribute && ae.getAttribute('data-cf'), sel = key && ae.selectionStart;
+    calc.innerHTML = h; lastCalc = h;
+    if (key) { var el = calc.querySelector('[data-cf="' + key + '"]'); if (el) { el.focus(); try { el.setSelectionRange(sel, sel); } catch (e) {} } }
+  }
+  function onCalcInput(e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-cf'); if (!k) return;
+    CF[k] = e.target.value; var res = calc.querySelector('.td-calcres');
+    var tmp = document.createElement('div'); tmp.innerHTML = calcHtml(); var nr = tmp.querySelector('.td-calcres');
+    if (res && nr) res.innerHTML = nr.innerHTML; // only the result updates while typing
+    if (k === 'acct' || k === 'pair') { lastCalc = ''; renderCalc(); }
+  }
+  function onCalc(b) {
+    if (b.hasAttribute('data-rule')) { var ru = rules(); ru.maxLosses = Math.max(0, Math.min(5, ru.maxLosses + (b.getAttribute('data-rule') === '+' ? 1 : -1))); saveX(); lastCalc = ''; renderCalc(); render(true); return; }
+    if (b.getAttribute('data-calc') === 'use') {
+      var c = calcModel(), app = window.__tosApp; if (!c.r || !app) return;
+      window.TradeOSGuard(function () {
+        app.openNew();
+        setTimeout(function () { app.setD({ acct: c.acct ? c.acct.id : undefined, pair: c.pair, entry: String(c.e), sl: String(c.sl), tp: c.tp > 0 ? String(c.tp) : '', lots: c.r.lots.toFixed(2), risk: String(Math.round(c.risk)), dir: c.sl < c.e ? 'long' : 'short' }); }, 30);
+      });
+    }
+  }
+
   /* ---------- navigation ---------- */
   function isPhone() { return !document.querySelector('header'); }
   function visible(b) { return b.getClientRects().length > 0; }
@@ -887,7 +1051,7 @@
     var c = btns('main button').filter(function (b) { return visible(b) && b.textContent.trim().length === 1 && b.getBoundingClientRect().top < 140; });
     return c[c.length - 1] || null;
   }
-  var state = { key: 'home', mode: { perf: 'perf', pay: 'pay' }[lsGet(MODEK)] || 'home' };
+  var state = { key: 'home', mode: { perf: 'perf', pay: 'pay', calc: 'calc' }[lsGet(MODEK)] || 'home' };
   function setMode(md) { state.mode = md; lsSetRaw(MODEK, md); }
   function appTab(label) { // desktop: hidden top tabs; phone: bottom bar + segment
     if (!isPhone()) return clickBtn(label, 'header nav button', true);
@@ -900,7 +1064,7 @@
     closeDrawer();
     var reviewSub = { prep: 'Weekly prep', skip: 'Skip log', week: 'Week review' }[key];
     state.key = key;
-    if (key === 'home' || key === 'perf' || key === 'pay') { setMode(key); appTab('Overview'); window.scrollTo(0, 0); schedule(); }
+    if (key === 'home' || key === 'perf' || key === 'pay' || key === 'calc') { setMode(key); appTab('Overview'); window.scrollTo(0, 0); schedule(); }
     else if (key === 'news') { setMode('home'); appTab('Overview'); state.key = 'home'; setTimeout(function () { var n = document.getElementById('td-news'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350); }
     else if (key === 'recap') { state.key = state.prevKey || 'home'; if (window.TradeOSInsights) window.TradeOSInsights.open('week', 0); }
     else if (reviewSub) { appTab('Review'); window.scrollTo(0, 0); setTimeout(function () { clickBtn(reviewSub, 'main button'); }, 260); }
@@ -915,15 +1079,15 @@
   function detectKey() { // follow navigation done inside the app itself
     if (isPhone()) return state.key;
     var on = btns('header nav button').filter(function (b) { return b.style.color === 'rgb(244, 243, 250)' || b.style.color === 'rgb(245, 245, 247)'; })[0];
-    if (!on) return /settings|career/.test(state.key) ? state.key : /^(home|perf|pay)$/.test(state.key) ? '' : state.key;
+    if (!on) return /settings|career/.test(state.key) ? state.key : /^(home|perf|pay|calc)$/.test(state.key) ? '' : state.key;
     var t = on.textContent.trim();
-    if (t === 'Overview') return state.mode === 'perf' ? 'perf' : state.mode === 'pay' ? 'pay' : 'home';
+    if (t === 'Overview') return state.mode === 'home' ? 'home' : state.mode;
     if (t === 'Review') return /prep|skip|week/.test(state.key) ? state.key : 'prep';
     return { Trades: 'trades', Calendar: 'cal', Analytics: 'ana', 'Edge Lab': 'edge' }[t] || state.key;
   }
   var NAV = [
     ['Overview', [['home', 'Home', 'home'], ['perf', 'Performance', 'perf']]],
-    ['Journal', [['trades', 'Trades', 'trades'], ['cal', 'Calendar', 'cal'], ['news', 'Red folders', 'news']]],
+    ['Journal', [['trades', 'Trades', 'trades'], ['cal', 'Calendar', 'cal'], ['news', 'Red folders', 'news'], ['calc', 'Risk & lot size', 'calc']]],
     ['Insights', [['ana', 'Analytics', 'ana'], ['edge', 'Edge Lab', 'edge'], ['recap', 'Recaps', 'recap']]],
     ['Routine', [['prep', 'Weekly prep', 'prep'], ['skip', 'Skip log', 'skip'], ['week', 'Week review', 'week']]],
     ['Account', [['pay', 'Payouts & history', 'pay'], ['career', 'Accounts & career', 'acct'], ['settings', 'Settings', 'set']]]
@@ -1050,13 +1214,13 @@
     if (!T()) return;
     ensureSide();
     var row = document.getElementById('ti-row');
-    if (!row || !row.parentElement) { if (home) home.remove(); if (perfbar) perfbar.remove(); if (pay) pay.remove(); return; }
+    if (!row || !row.parentElement) { if (home) home.remove(); if (perfbar) perfbar.remove(); if (pay) pay.remove(); if (calc) calc.remove(); return; }
     var host = row.parentElement, head = row.previousElementSibling;
     while (head && head.hasAttribute('data-td')) head = head.previousElementSibling;
     var appEls = [head, row]; for (var n = row.nextElementSibling; n; n = n.nextElementSibling) if (!n.hasAttribute('data-td')) appEls.push(n);
     var anchor = head || row;
     if (state.mode === 'pay') {
-      if (home) home.remove(); if (perfbar) perfbar.remove();
+      if (home) home.remove(); if (perfbar) perfbar.remove(); if (calc) calc.remove();
       appEls.forEach(function (e) { mark(e, true); });
       if (!pay) { pay = document.createElement('div'); pay.id = 'td-pay'; pay.setAttribute('data-td', ''); pay.style.cssText = 'display:flex;flex-direction:column;gap:16px;min-width:0'; pay.addEventListener('click', onClick); lastPay = ''; }
       if (pay.parentElement !== host || pay.nextElementSibling !== anchor) host.insertBefore(pay, anchor);
@@ -1064,6 +1228,15 @@
       return;
     }
     if (pay) pay.remove();
+    if (state.mode === 'calc') {
+      if (home) home.remove(); if (perfbar) perfbar.remove();
+      appEls.forEach(function (e) { mark(e, true); });
+      if (!calc) { calc = document.createElement('div'); calc.id = 'td-calc'; calc.setAttribute('data-td', ''); calc.style.cssText = 'display:flex;flex-direction:column;gap:16px;min-width:0'; calc.addEventListener('click', onClick); calc.addEventListener('input', onCalcInput); calc.addEventListener('change', onCalcInput); lastCalc = ''; }
+      if (calc.parentElement !== host || calc.nextElementSibling !== anchor) host.insertBefore(calc, anchor);
+      renderCalc(); fetchRates();
+      return;
+    }
+    if (calc) calc.remove();
     if (state.mode === 'perf') {
       if (home) home.remove();
       appEls.forEach(function (e) { mark(e, false); });
@@ -1084,7 +1257,8 @@
 
   /* ---------- clicks ---------- */
   function onClick(e) {
-    var b = e.target.closest('[data-go],[data-filt],[data-range],[data-nav],[data-menu],[data-col],[data-pay],[data-alert],[data-help]'); if (!b) return;
+    var b = e.target.closest('[data-go],[data-filt],[data-range],[data-nav],[data-menu],[data-col],[data-pay],[data-alert],[data-help],[data-rule],[data-calc]'); if (!b) return;
+    if (b.hasAttribute('data-rule') || b.hasAttribute('data-calc')) { onCalc(b); return; }
     if (b.hasAttribute('data-pay')) { onPay(b); return; }
     if (b.hasAttribute('data-help')) { if (window.TradeOSTour) window.TradeOSTour.start(); return; }
     if (b.hasAttribute('data-alert')) { var al = b.getAttribute('data-alert'); if (al === 'on') pushOn(); else if (al === 'off') pushOff(); else { pushMsg = 'On iPhone: add Trade OS to your Home Screen first, then turn alerts on there.'; render(true); } return; }
@@ -1103,13 +1277,14 @@
   new MutationObserver(function (muts) {
     for (var i = 0; i < muts.length; i++) { var t = muts[i].target; if (!(t.closest && t.closest('[data-td],#ti-ov,#td-drawer'))) { schedule(); return; } }
   }).observe(document, { childList: true, subtree: true });
-  window.addEventListener('tradeos:data', function () { last = {}; lastNav = ''; schedule(); });
+  window.addEventListener('tradeos:data', function () { last = {}; lastNav = ''; lastCalc = ''; schedule(); });
+  (function prepStart() { if (window.__tosApp && window.__tosApp.state && window.__tosApp.state.data) { setTimeout(function () { try { prepSkips(); } catch (e) {} }, 4000); setInterval(function () { try { prepSkips(); } catch (e) {} }, 30 * 60000); } else setTimeout(prepStart, 500); })();
   window.addEventListener('resize', function () { schedule(); });
   setInterval(function () { if (document.visibilityState === 'visible') { render(); renderNav(); } }, 20000);
   var calTries = 0;
   (function calStart() {
     var c = window.__tosCloud;
-    if (c && c.signedIn()) { fetchCal(); pullX(); pushRefresh(); return; }
+    if (c && c.signedIn()) { fetchCal(); pullX(); pushRefresh(); fetchRates(); return; }
     if (calTries++ < 30) setTimeout(calStart, 2000); else { calErr = CAL ? '' : 'signin'; render(true); }
   })();
   setInterval(function () { if (document.visibilityState === 'visible') fetchCal(); }, 15 * 60 * 1000);

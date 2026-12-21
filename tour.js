@@ -103,6 +103,11 @@
       [function () { return card('Skip quality'); }, 'Skip quality', 'Bewertet deine ausgelassenen Trades: <b>Dodged</b> = Verlierer vermieden (gut), <b>Missed</b> = Gewinner verpasst, <b>Pending</b> = noch ohne Resultat. Skip quality ist der Anteil guter Skips.'],
       [function () { return card('Log a skipped setup'); }, 'Skip eintragen', 'Wenn du ein Setup bewusst nicht nimmst: Paar, Setup, Grund und Screenshot eintragen. Später markierst du, ob es ein Gewinner oder Verlierer geworden wäre.']
     ] },
+    calc: { name: 'Risk & lot size', steps: [
+      [function () { return q('#td-calc .td-cf'); }, 'Eingaben', 'Konto, Paar, Risiko in % (vorausgefüllt mit deinem Standard), Entry und Stop Loss. Take Profit ist freiwillig.'],
+      [function () { return q('#td-calc .td-calcres'); }, 'Lot size', 'Die richtige Lot-Grösse für dein Risiko, abgerundet, damit du nie mehr riskierst. Dazu Stop in Pips, Pip-Wert pro Lot, echtes Risiko mit den gerundeten Lots und die TP-Preise für 1:1, 1:2 und 1:3. Mit dem Knopf unten startest du direkt einen Trade mit diesen Werten.'],
+      [function () { var c = q('#td-calc .td-step'); return c ? c.closest('.td-card') : null; }, 'Daily stop rule', 'Nach so vielen Verlusten an einem Tag warnt dich „+ New trade“ und auf Home steht „Daily stop“. Mit − und + änderst du die Zahl, ganz links schaltest du die Regel aus.']
+    ] },
     week: { name: 'Week review', steps: [
       [function () { return card('Best decision'); }, 'Week review', 'Am Ende der Woche: deine beste und schlechteste Entscheidung festhalten.'],
       [function () { return card('One focus for next week'); }, 'Ein Fokus', 'Ein einziger Fokus für nächste Woche, zum Beispiel „nur A+-Setups“. Er erscheint in deinem Wochenrückblick.']
@@ -213,13 +218,7 @@
   function tick() {
     ensureHelp();
     var p = page();
-    if (p !== lastPage) {
-      lastPage = p; clearTimeout(autoT);
-      if (TOURS[p] && !seen()[p] && lsGet(AUTOK) !== 'off') autoT = setTimeout(function () {
-        if (cur || page() !== p || document.getElementById('td-modal') || document.getElementById('td-drawer') || document.getElementById('ti-ov') || document.querySelector('.tos-ov')) return;
-        start(p, true);
-      }, 1400);
-    }
+    if (p !== lastPage) { lastPage = p; clearTimeout(autoT); } // guides start only with the ? button
   }
   var tt = 0;
   new MutationObserver(function (muts) {

@@ -1,6 +1,6 @@
 /* Trade OS – offline support. Only this app's own files are cached;
    requests to Supabase (your data) always go to the network. */
-const CACHE = 'tradeos-v6';
+const CACHE = 'tradeos-v7';
 const SHELL = ['./', 'index.html', 'config.js', 'sync.js', 'insights.js', 'dash.js', 'tour.js', 'vendor/supabase.js', 'manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
