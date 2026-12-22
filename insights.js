@@ -36,7 +36,7 @@
   }
   function enriched(d) {
     var t = T(); if (!t || !d) return [];
-    return (d.trades || []).map(function (x) { return t.en(x); }).sort(function (a, b) { return a.dt - b.dt; });
+    return (d.trades || []).map(function (x) { return t.en(x); }).sort(function (a, b) { return a.bt - b.bt; }); // by closing date
   }
   function statsOf(list) { return T().stats(list); }
   function activeAccount(d) {
@@ -103,13 +103,13 @@
     var a = activeAccount(d); if (!a) return null;
     var all = enriched(d).filter(function (t) { return t.acct === a.id; });
     var closed = all.filter(function (t) { return t.r != null; });
-    var start = +a.start || 0, bal = start, peak = start;
-    closed.forEach(function (t) { bal += t.pnl; if (bal > peak) peak = bal; });
+    var start = +a.start || 0, bal = start;
+    closed.forEach(function (t) { bal += t.pnl; });
     var today = ymd(new Date());
-    var todayPnl = closed.filter(function (t) { return String(t.date).slice(0, 10) === today; }).reduce(function (s, t) { return s + t.pnl; }, 0);
+    var todayPnl = closed.filter(function (t) { return String(t.bd).slice(0, 10) === today; }).reduce(function (s, t) { return s + t.pnl; }, 0);
     var riskPct = +((d.settings || {}).riskPct) || 1;
     var risk = Math.max(1, Math.round(bal * riskPct / 100));
-    var ddLeft = Math.max(0, (+a.maxDD || 0) - (peak - bal));
+    var ddLeft = +a.maxDD ? Math.max(0, +a.maxDD - (start - bal)) : 0; // fixed limit below the starting balance, profit adds room
     var dayLeft = Math.max(0, (+a.dailyLoss || 0) - Math.max(0, -todayPnl));
     var profit = bal - start, target = +a.target || 0, toGo = Math.max(0, target - profit);
     var wins = closed.filter(function (t) { return t.pnl > 0; });
@@ -148,7 +148,7 @@
   }
   function weekData(list, ws) {
     var we = addDays(ws, 7);
-    var wt = list.filter(function (t) { return t.r != null && t.dt >= ws && t.dt < we; });
+    var wt = list.filter(function (t) { return t.r != null && t.bt >= ws && t.bt < we; });
     return { ws: ws, we: we, trades: wt, st: statsOf(wt), plan: wt.length ? wt.filter(onPlan).length / wt.length : null };
   }
   function recapCard(d) {
@@ -289,7 +289,7 @@
       kpi('Profit factor', T().pfText(s.pf), null, 'avg ' + rr(s.exp, 2) + ' / trade') +
       kpi('On plan', w.plan != null ? pct(w.plan) : '–', w.plan == null ? null : w.plan >= 0.8 ? CLR.g : w.plan >= 0.5 ? CLR.am : CLR.r, w.trades.filter(onPlan).length + ' of ' + w.trades.length + ' trades') +
       '</div>';
-    var byDay = [0, 0, 0, 0, 0, 0, 0]; w.trades.forEach(function (t) { byDay[dayIdx(t.dt)] += t.r; });
+    var byDay = [0, 0, 0, 0, 0, 0, 0]; w.trades.forEach(function (t) { byDay[dayIdx(t.bt)] += t.r; });
     var show = byDay[5] || byDay[6] ? 7 : 5;
     var best = w.trades.reduce(function (a, b) { return !a || b.r > a.r ? b : a; }, null), worst = w.trades.reduce(function (a, b) { return !a || b.r < a.r ? b : a; }, null);
     var sess = {}; w.trades.forEach(function (t) { var k = t.session || '—'; sess[k] = (sess[k] || 0) + t.r; });
@@ -315,14 +315,14 @@
     var now = new Date(), from, to, label, canNext;
     if (kind === 'month') { from = new Date(now.getFullYear(), now.getMonth() + OV.mOff, 1); to = new Date(from.getFullYear(), from.getMonth() + 1, 1); label = MONTHS[from.getMonth()] + ' ' + from.getFullYear(); canNext = OV.mOff < 0; }
     else { from = new Date(now.getFullYear() + OV.yOff, 0, 1); to = new Date(from.getFullYear() + 1, 0, 1); label = String(from.getFullYear()); canNext = OV.yOff < 0; }
-    var pt = list.filter(function (t) { return t.r != null && t.dt >= from && t.dt < to; });
+    var pt = list.filter(function (t) { return t.r != null && t.bt >= from && t.bt < to; });
     var out = nav(label, canNext);
     if (!pt.length) return out + '<div class="ti-card ti-empty">No closed trades in ' + label + '.</div>';
     var s = statsOf(pt), on = pt.filter(onPlan), off = pt.filter(function (t) { return !onPlan(t); });
     var sOn = statsOf(on), sOff = statsOf(off), stk = streaks(pt);
     // best sub-period
     var sub = {}, subLabel = kind === 'month' ? 'Best week' : 'Best month';
-    pt.forEach(function (t) { var k = kind === 'month' ? ymd(weekStart(t.dt)) : t.dt.getMonth(); sub[k] = (sub[k] || 0) + t.r; });
+    pt.forEach(function (t) { var k = kind === 'month' ? ymd(weekStart(t.bt)) : t.bt.getMonth(); sub[k] = (sub[k] || 0) + t.r; });
     var bestKey = Object.keys(sub).sort(function (a, b) { return sub[b] - sub[a]; })[0];
     var bestLbl = kind === 'month' ? 'Week of ' + shortDate(new Date(bestKey + 'T00:00')) : MONTHS[+bestKey];
     var best = pt.reduce(function (a, b) { return !a || b.r > a.r ? b : a; }, null);

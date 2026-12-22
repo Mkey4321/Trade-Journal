@@ -36,7 +36,7 @@
   /* ---------- the guides (German, short) ---------- */
   var TOURS = {
     home: { name: 'Home', steps: [
-      [function () { return q('#td-home .td-tick'); }, 'Live-Laufband', 'Zeigt live, welche Forex-Session offen ist und wann sie schliesst, die nächsten <b>roten Ordner</b> deiner Währungen mit Countdown und dein Heute, die Woche und den Challenge-Stand. Mit der Maus darüber bleibt es stehen.'],
+      [function () { return q('#td-home .td-tick'); }, 'Live-Laufband', 'Zeigt live, welche Forex-Session offen ist und wann sie schliesst, die nächsten <b>roten Ordner</b> deiner Währungen mit Countdown und dein Heute, die Woche und den Challenge-Stand. Es läuft ohne Unterbruch durch.'],
       [function () { return q('#td-home [data-p="things"]'); }, 'Dinge für heute', 'Die App sucht die wichtigsten Punkte für heute automatisch: News deiner Paare, Tageslimit, offene Trades, Weekly Prep, Week Review, Skips ohne Resultat und was bis zum Ziel fehlt. Antippen bringt dich direkt hin.'],
       [function () { return kpi(1); }, 'Balance', 'Kontostand des aktiven Kontos: Startkapital plus alle geschlossenen Trades. Das Badge zeigt die Veränderung in % seit dem Start, die Mini-Kurve die letzten 30 Trades.'],
       [function () { return kpi(2); }, 'Profit target', 'So viel Gewinn fehlt dir noch bis zum Challenge-Ziel. Balken und % zeigen, wie weit du bist. <b>≈ 3 wins</b> heisst: so viele Gewinner brauchst du noch, gemessen an deinem durchschnittlichen Gewinn.'],
@@ -58,7 +58,7 @@
       [function () { return card('Profit factor'); }, 'Profit factor', 'Summe aller Gewinne geteilt durch Summe aller Verluste. Unter 1 = Verlust, ab 1.5 gut, ab 2 sehr gut. Die Kurve zeigt den Wert über die jeweils letzten 15 Trades.'],
       [function () { return card('Expectancy / trade'); }, 'Expectancy', 'Was dir ein Trade im Schnitt bringt, in R (darunter ungefähr in Dollar). Positiv heisst: dein System hat einen Vorteil.'],
       [function () { return card('Discipline score'); }, 'Discipline score', 'Anteil der letzten 20 Trades nach Plan (11/20 = 55 %). Das Badge vergleicht mit den 20 Trades davor, jeder Balken ist ein Trade.'],
-      [function () { return card('Account guard'); }, 'Account guard', 'Deine Prop-Firm-Limits live: <b>Daily loss limit</b> = was du heute noch verlieren darfst, <b>Max drawdown</b> = Abstand zum maximalen Verlust ab deinem Höchststand, <b>Profit target</b> = Rest bis zum Ziel.'],
+      [function () { return card('Account guard'); }, 'Account guard', 'Deine Prop-Firm-Limits live: <b>Daily loss limit</b> = was du heute noch verlieren darfst, <b>Max drawdown</b> = wie viel bis zur festen Grenze unter deinem Startkapital bleibt (so rechnet Eightcap), <b>Profit target</b> = Rest bis zum Ziel.'],
       [function () { return card('Equity curve'); }, 'Equity curve', 'Verlauf deines Kontos im gewählten Zeitraum. Fahre über die Kurve, um einzelne Tage zu sehen.'],
       [function () { return card('Edge by setup'); }, 'Edge by setup', 'Welche Setups Geld bringen: Total R pro Setup, dein bestes Setup und wie viele Trades in Setups mit positiver Erwartung (+EV) waren.']
     ] },
@@ -82,7 +82,7 @@
       [function () { var e = byText('Week'); return e ? cardOf(e) : null; }, 'Kalender', 'Jeder Tag zeigt P&L in Dollar, R und Anzahl Trades. Grün = Gewinn-Tag, rot = Verlust-Tag. Rechts die Summe der Woche.']
     ] },
     ana: { name: 'Analytics', steps: [
-      [function () { return card('Performance by'); }, 'Performance by', 'Deine Resultate aufgeteilt nach Paar, Wochentag, Session, Setup, Richtung, Konto, Trend, Motiv und Mindset. So siehst du, wo du Geld verdienst und wo du es verlierst.'],
+      [function () { return card('Performance by'); }, 'Performance by', 'Deine Resultate aufgeteilt nach Paar, Wochentag, Session, Setup, Haltedauer (Holding), Richtung, Konto, Trend, Motiv und Mindset. So siehst du, wo du Geld verdienst und wo du es verlierst.'],
       [function () { return card('Cost of breaking the plan'); }, 'Cost of breaking the plan', 'Trades nach Plan gegenüber Trades mit Regelbruch: was dich das Abweichen vom Plan gekostet hat.'],
       [function () { return card('Emotion vs. result'); }, 'Emotion vs. result', 'Wie deine Emotion vor dem Trade mit dem Resultat zusammenhängt, zum Beispiel ob Trades mit „Anxious“ schlechter laufen.'],
       [function () { return card('R distribution'); }, 'R distribution', 'Verteilung deiner Resultate in R. Ideal: viele kleine Verluste (−1R) und einige grosse Gewinner.'],
