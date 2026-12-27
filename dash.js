@@ -7,6 +7,41 @@
    Everything re-renders by itself when the journal changes (on this or the other device). */
 (function () {
   'use strict';
+  /* ---------- small round flags, drawn here: no outside service, works offline ---------- */
+  var FLAGS = (function () {
+    var R = function (x, y, w, h, c) { return '<path fill="' + c + '" d="M' + x + ' ' + y + 'h' + w + 'v' + h + 'h-' + w + 'z"/>'; };
+    var star = function (cx, cy, r, c) { var d = ''; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .42 : r; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return '<path fill="' + c + '" d="' + d + 'z"/>'; };
+    var jack = function (s) { return '<g transform="scale(' + s + ')">' + R(0, 0, 24, 24, '#1F3A8A') + '<path stroke="#fff" stroke-width="5" d="M0 0l24 24M24 0L0 24"/><path stroke="#D22F3C" stroke-width="2" d="M0 0l24 24M24 0L0 24"/>' + R(8, 0, 8, 24, '#fff') + R(0, 8, 24, 8, '#fff') + R(9.7, 0, 4.6, 24, '#D22F3C') + R(0, 9.7, 24, 4.6, '#D22F3C') + '</g>'; };
+    var cross = function (bg, o, i) { return R(0, 0, 24, 24, bg) + R(6, 0, 6, 24, o) + R(0, 9, 24, 6, o) + (i ? R(7.5, 0, 3, 24, i) + R(0, 10.5, 24, 3, i) : ''); };
+    var us = R(0, 0, 24, 24, '#fff'); for (var i = 0; i < 4; i++) us += R(0, i * 6.86, 24, 3.43, '#CF3340'); us += R(0, 0, 13, 13.7, '#27407F'); [[3, 3], [7, 3], [11, 3], [5, 6.8], [9, 6.8], [3, 10.6], [7, 10.6], [11, 10.6]].forEach(function (p) { us += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1" fill="#fff"/>'; });
+    var eu = R(0, 0, 24, 24, '#1D3FA0'); for (var k = 0; k < 12; k++) eu += star(12 + 7.2 * Math.sin(k * Math.PI / 6), 12 - 7.2 * Math.cos(k * Math.PI / 6), 1.8, '#FFD43B');
+    var coin = function (a, b, c) { return '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></linearGradient></defs>' + R(0, 0, 24, 24, 'url(#g)') + '<path fill="' + c + '" d="M7.6 8h8.8l2.6 8H5z"/><path fill="#fff" opacity=".45" d="M7.6 8h8.8l.6 1.9H7z"/>'; };
+    var F = {
+      USD: us, EUR: eu, GBP: jack(1), JPY: R(0, 0, 24, 24, '#fff') + '<circle cx="12" cy="12" r="6" fill="#D0233A"/>',
+      CHF: R(0, 0, 24, 24, '#DA2B32') + '<path fill="#fff" d="M9.8 5h4.4v4.8H19v4.4h-4.8V19H9.8v-4.8H5V9.8h4.8z"/>',
+      CAD: R(0, 0, 24, 24, '#fff') + R(0, 0, 6, 24, '#D8303B') + R(18, 0, 6, 24, '#D8303B') + '<path fill="#D8303B" d="M12 5.5l1.3 2.4 1.5-.6-.5 3.2 1.8-1.4.4 1.2 1.6-.2-.9 2.3.7.5-3.4 2.5.4 1.3-2.6-.4V19h-.6v-2.7l-2.6.4.4-1.3-3.4-2.5.7-.5-.9-2.3 1.6.2.4-1.2 1.8 1.4-.5-3.2 1.5.6z"/>',
+      AUD: R(0, 0, 24, 24, '#1B2F7A') + jack(.5) + star(6.5, 18, 3.1, '#fff') + star(17.5, 6, 1.9, '#fff') + star(20.4, 11, 1.7, '#fff') + star(15, 12, 1.7, '#fff') + star(17.8, 18, 2, '#fff'),
+      NZD: R(0, 0, 24, 24, '#16245E') + jack(.5) + [[17.5, 5.8], [20.6, 11], [14.6, 12], [17.6, 18.2]].map(function (p) { return star(p[0], p[1], 2.8, '#fff') + star(p[0], p[1], 1.9, '#D8303B'); }).join(''),
+      SEK: cross('#1F5FA8', '#FFCC2E'), NOK: cross('#C7303C', '#fff', '#22356F'), DKK: cross('#C8323E', '#fff'),
+      XAU: coin('#F9D976', '#C98A1B', '#8A5A0A'), XAG: coin('#EEF1F6', '#9AA3B2', '#5F6878')
+    };
+    F.CNH = F.CNY = R(0, 0, 24, 24, '#D8303B') + star(9, 12, 5, '#FFD43B');
+    var css = '.tf{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none;background:#2A2640 center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);vertical-align:-3px;font:700 8px/16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-style:normal;text-align:center;color:#C9C6D8}' +
+      '.tfp{display:inline-flex;flex:none;vertical-align:-3px;margin-right:8px}.tfp .tf{vertical-align:0}.tfp .tf+.tf{margin-left:-5px}.tfp .tf:first-child{z-index:1;position:relative;box-shadow:0 0 0 1.5px #0D0B16}.tfp.lg{vertical-align:-1px;margin-right:12px}.tfp.lg .tf{width:28px;height:28px;font-size:12px;line-height:28px}.tfp.lg .tf+.tf{margin-left:-9px}.tfp.lg .tf:first-child{box-shadow:0 0 0 2px #0D0B16}';
+    Object.keys(F).forEach(function (c) { css += '.tf-' + c + '{background-image:url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + F[c] + '</svg>') + '")}'; });
+    // one currency, or both sides of a pair (an index such as US30 or NAS100 shows its country)
+    function one(c) { c = String(c || '').toUpperCase(); return F[c] ? '<i class="tf tf-' + c + '" aria-hidden="true"></i>' : ''; }
+    function inner(pair) {
+      var s = String(pair || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (/^(US30|NAS|USTEC|US100|US500|SPX|DJI)/.test(s)) return one('USD'); if (/^(GER|DAX|DE40|DE30|EU50)/.test(s)) return one('EUR'); if (/^(UK100|FTSE)/.test(s)) return one('GBP'); if (/^(JP225|NIK)/.test(s)) return one('JPY');
+      var m = /^([A-Z]{3})([A-Z]{3})/.exec(s); if (!m || !(F[m[1]] || F[m[2]])) return '';
+      return [m[1], m[2]].map(function (c) { return one(c) || '<i class="tf" aria-hidden="true">' + c.charAt(0) + '</i>'; }).join('');
+    }
+    function pair(p, big) { var h = inner(p); return h ? '<span class="tfp' + (big ? ' lg' : '') + '">' + h + '</span>' : ''; }
+    window.TradeOSPairEl = function (p, big) { var h = inner(p); return h && window.React ? window.React.createElement('span', { className: 'tfp' + (big ? ' lg' : ''), dangerouslySetInnerHTML: { __html: h } }) : ''; };
+    return { cur: one, pair: pair, css: css };
+  })();
+
   var FONT = '-apple-system,BlinkMacSystemFont,system-ui,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif';
   var C = { ink: '#F4F3FA', mu: '#938FA8', dim: '#5F5B72', line: 'rgba(170,160,255,.10)', v: '#7C5CFF', v2: '#A08CFF', v3: '#C9BEFF',
     g: '#34D399', g2: '#6EE7B7', r: '#F2687F', r2: '#F78DA0', am: '#F6C26B', t: '#2DD4BF' };
@@ -262,7 +297,7 @@
     '.td-wrow{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid ' + C.line + ';font-size:13px}.td-wrow small{color:' + C.mu + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '#td-wprep{margin-top:16px}' +
     '.td-reuse{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-bottom:10px;padding:12px 14px;border-radius:14px;border:1px dashed rgba(124,92,255,.5);background:rgba(124,92,255,.07);color:' + C.v3 + ';font:600 14px ' + FONT + ';cursor:pointer;text-align:left}.td-reuse span{font-size:12px;font-weight:500;color:' + C.mu + '}' +
-    '.td-curs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.td-curs button{height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(170,160,255,.14);background:transparent;color:' + C.mu + ';font:600 12px ' + FONT + ';cursor:pointer}' +
+    '.td-curs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.td-curs button .tf{margin:0 6px 0 -4px}.td-ev .td-cur{gap:5px;padding:0 7px 0 4px;min-width:56px;justify-content:flex-start}.td-curs button{height:32px;padding:0 12px;border-radius:99px;border:1px solid rgba(170,160,255,.14);background:transparent;color:' + C.mu + ';font:600 12px ' + FONT + ';cursor:pointer}' +
     '.td-curs button[aria-pressed=true]{background:rgba(124,92,255,.22);border-color:rgba(124,92,255,.55);color:' + C.ink + '}.td-curs button.ot{box-shadow:inset 0 0 0 1px rgba(45,212,191,.5)}' +
     '.td-ev.ot .td-cur{background:rgba(124,92,255,.35);box-shadow:0 0 0 1px rgba(160,140,255,.6)}.td-ev small .td-bd{margin-left:4px;padding:1px 6px;font-size:10px}' +
     '.td-help{width:40px;height:40px;flex:none;border-radius:12px;border:1px solid rgba(170,160,255,.16);background:rgba(20,17,36,.5);color:' + C.v3 + ';font:700 16px ' + FONT + ';cursor:pointer;display:inline-flex;align-items:center;justify-content:center}' +
@@ -271,7 +306,7 @@
     '@media (prefers-reduced-motion:reduce){#td-bg i,.td-live i,.td-dot{animation:none!important}.td-vp{overflow-x:auto}}';
   function ensureCss() {
     if (document.getElementById('td-style')) return;
-    var st = document.createElement('style'); st.id = 'td-style'; st.textContent = css;
+    var st = document.createElement('style'); st.id = 'td-style'; st.textContent = css + FLAGS.css;
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -613,7 +648,7 @@
       var dl = dayLabel(e.t, now); if (dl !== lastDay) { html += '<div class="td-day">' + dl + '</div>'; lastDay = dl; }
       var isPast = e.t < now - 2 * 60000, isNx = e === nxt;
       var fp = [e.actual ? 'A ' + e.actual : '', e.forecast ? 'F ' + e.forecast : '', e.previous ? 'P ' + e.previous : ''].filter(Boolean).join(' · ');
-      html += '<div class="td-ev' + (isNx ? ' nx' : '') + (isPast ? ' past' : '') + '"><time>' + hm(e.t) + '</time><span class="td-cur">' + esc(e.cur) + '</span>' +
+      html += '<div class="td-ev' + (isNx ? ' nx' : '') + (isPast ? ' past' : '') + '"><time>' + hm(e.t) + '</time><span class="td-cur">' + FLAGS.cur(e.cur) + esc(e.cur) + '</span>' +
         '<div><b>' + esc(e.title) + '</b>' + (fp ? '<small>' + esc(fp) + '</small>' : '') + '</div>' +
         '<span class="cd">' + (isPast ? 'done' : (isNx ? '<span class="td-dot r"></span>' : '') + (e.t - now <= 0 ? 'now' : 'in ' + until(e.t - now))) + '</span></div>';
     });
@@ -648,7 +683,7 @@
     var list = m.mine.slice().sort(function (a, b) { return b.dt - a.dt; }).slice(0, 6);
     var rows = list.map(function (x) {
       var open = x.r == null;
-      return '<button type="button" class="td-tr" data-go="trades"><span class="dt">' + x.dt.getDate() + ' ' + MON3[x.dt.getMonth()] + '</span><span class="pr">' + esc(x.pair) + '</span>' +
+      return '<button type="button" class="td-tr" data-go="trades"><span class="dt">' + x.dt.getDate() + ' ' + MON3[x.dt.getMonth()] + '</span><span class="pr">' + FLAGS.pair(x.pair) + esc(x.pair) + '</span>' +
         '<span class="td-dir ' + (x.dir === 'long' ? 'l' : 's') + '">' + (x.dir === 'long' ? 'LONG' : 'SHORT') + '</span><span class="su">' + esc(x.setup || '—') + '</span>' +
         '<span class="n rr" style="color:' + (open ? C.mu : col(x.r)) + '">' + (open ? '—' : rr(x.r)) + '</span><span class="n" style="color:' + (open ? C.v3 : col(x.pnl)) + '">' + (open ? 'open' : usd(x.pnl, true)) + '</span></button>';
     }).join('');
@@ -1092,21 +1127,21 @@
     if (v.view === 'past') list = list.reverse();
     var nx = all.find(function (e) { return e.t > now; }), wk = all.filter(function (e) { return e.t >= ws && e.t < we; });
     var wkMine = wk.filter(function (e) { return mine[e.cur]; }).length, wkLeft = wk.filter(function (e) { return e.t > now; }).length;
-    var ocTxt = Object.keys(oc).length ? Object.keys(oc).map(function (c) { var n2 = all.find(function (e) { return e.cur === c && e.t > now; }); return '<b>' + c + '</b> ' + (n2 ? dayLabel(n2.t, now) + ' ' + hm(n2.t) : 'no news'); }).join(' · ') : 'No open trades';
+    var ocTxt = Object.keys(oc).length ? Object.keys(oc).map(function (c) { var n2 = all.find(function (e) { return e.cur === c && e.t > now; }); return '<span style="display:inline-flex;align-items:center;gap:7px;margin-right:16px;white-space:nowrap">' + FLAGS.cur(c) + '<b style="font-size:15px;letter-spacing:0">' + c + '</b><span style="font-size:13px;font-weight:500;color:' + C.mu + '">' + (n2 ? dayLabel(n2.t, now) + ' ' + hm(n2.t) : 'no news') + '</span></span>'; }).join('') : 'No open trades';
     var stats = '<div class="td-g3">' +
-      '<div class="td-card td-kpi"><div class="td-kl"><span>Next red folder</span>' + (nx ? '<span class="td-bd d">in ' + until(nx.t - now) + '</span>' : '') + '</div><div class="td-kv"><b style="font-size:20px">' + (nx ? esc(nx.cur + ' ' + nx.title) : '—') + '</b></div><div class="td-ks">' + (nx ? dayLabel(nx.t, now) + ' ' + hm(nx.t) : 'Nothing scheduled') + '</div></div>' +
+      '<div class="td-card td-kpi"><div class="td-kl"><span>Next red folder</span>' + (nx ? '<span class="td-bd d">in ' + until(nx.t - now) + '</span>' : '') + '</div><div class="td-kv"><b style="font-size:20px">' + (nx ? FLAGS.cur(nx.cur).replace('class="tf', 'style="width:20px;height:20px;margin-right:8px" class="tf') + esc(nx.cur + ' ' + nx.title) : '—') + '</b></div><div class="td-ks">' + (nx ? dayLabel(nx.t, now) + ' ' + hm(nx.t) : 'Nothing scheduled') + '</div></div>' +
       '<div class="td-card td-kpi"><div class="td-kl"><span>This week</span></div><div class="td-kv"><b>' + wk.length + '<small>red folders</small></b></div><div class="td-ks">' + wkMine + ' for your pairs · ' + wkLeft + ' still to come</div></div>' +
       '<div class="td-card td-kpi"><div class="td-kl"><span>Your open trades</span>' + (m.open.length ? '<span class="td-bd n">' + m.open.map(function (x) { return esc(x.pair); }).join(' · ') + '</span>' : '') + '</div><div class="td-kv"><b style="font-size:16px;font-weight:600;white-space:normal;line-height:1.4">' + ocTxt + '</b></div><div class="td-ks">next news per currency</div></div></div>';
     var views = '<div class="td-seg" role="group" aria-label="Period">' + [['past', 'Past'], ['week', 'This week'], ['next', 'Upcoming']].map(function (x) { return '<button type="button" data-nv="' + x[0] + '" aria-pressed="' + (v.view === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
     var curs = '<div class="td-curs">' + [['all', 'All'], ['mine', Object.keys(oc).length ? 'Open trades' : 'My pairs']].concat(MAJORS.map(function (c) { return [c, c]; })).map(function (x) {
-      return '<button type="button" data-nc="' + x[0] + '" aria-pressed="' + (v.cur === x[0]) + '"' + (oc[x[0]] ? ' class="ot"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>';
+      return '<button type="button" data-nc="' + x[0] + '" aria-pressed="' + (v.cur === x[0]) + '"' + (oc[x[0]] ? ' class="ot"' : '') + '>' + FLAGS.cur(x[0]) + x[1] + '</button>'; }).join('') + '</div>';
     var nxt = all.find(function (e) { return e.t > now - 2 * 60000; }), html = '', lastDay = '';
     list.forEach(function (e) {
       var dl = dayLabel(e.t, now); if (dl !== lastDay) { html += '<div class="td-day">' + dl + '</div>'; lastDay = dl; }
       var past = e.t < now - 2 * 60000, isNx = nxt && evKey({ cur: e.cur, title: e.title, t: e.t.getTime() }) === evKey({ cur: nxt.cur, title: nxt.title, t: nxt.t.getTime() });
       var fp = [e.actual ? 'A ' + e.actual : '', e.forecast ? 'F ' + e.forecast : '', e.previous ? 'P ' + e.previous : ''].filter(Boolean).join(' · ');
       var inT = oc[e.cur] ? '<span class="td-bd" style="background:rgba(124,92,255,.2);color:' + C.v3 + '">In trade · ' + esc(oc[e.cur].join(', ')) + '</span>' : '';
-      html += '<div class="td-ev' + (isNx ? ' nx' : '') + (past ? ' past' : '') + (oc[e.cur] ? ' ot' : '') + '"><time>' + hm(e.t) + '</time><span class="td-cur">' + esc(e.cur) + '</span>' +
+      html += '<div class="td-ev' + (isNx ? ' nx' : '') + (past ? ' past' : '') + (oc[e.cur] ? ' ot' : '') + '"><time>' + hm(e.t) + '</time><span class="td-cur">' + FLAGS.cur(e.cur) + esc(e.cur) + '</span>' +
         '<div><b>' + esc(e.title) + '</b>' + (fp || inT ? '<small>' + esc(fp) + (inT ? ' ' + inT : '') + '</small>' : '') + '</div>' +
         '<span class="cd">' + (past ? 'done' : (isNx ? '<span class="td-dot r"></span>' : '') + (e.t - now <= 0 ? 'now' : 'in ' + until(e.t - now))) + '</span></div>';
     });
